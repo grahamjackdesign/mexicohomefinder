@@ -33,11 +33,12 @@ export default function Header() {
   return (
     <>
       <header
-        className="fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 border-b"
+        className="fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,backdrop-filter,padding] duration-300 border-b"
         style={{
           backgroundColor: transparent ? 'transparent' : 'var(--brand-header-solid)',
           borderColor: transparent ? 'transparent' : 'var(--brand-line)',
           backdropFilter: transparent ? 'none' : 'blur(10px)',
+          paddingTop: transparent ? '15px' : '0px',
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

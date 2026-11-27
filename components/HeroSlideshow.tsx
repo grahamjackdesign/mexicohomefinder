@@ -188,7 +188,7 @@ export default function HeroSlideshow() {
             position: 'absolute',
             inset: 0,
             zIndex: 5,
-            background: 'linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.15) 55%, rgba(0,0,0,0.3))',
+            background: 'linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0.25) 55%, rgba(0,0,0,0.4))',
           }}
         />
       </div>
