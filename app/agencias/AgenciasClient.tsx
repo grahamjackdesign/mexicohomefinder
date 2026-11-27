@@ -49,7 +49,7 @@ export default function AgenciasClient() {
         body: JSON.stringify({ ...form, consent: true, lang, utm }),
       });
       if (res.ok) {
-        (window as any).gtag?.('event', 'generate_lead', { form: 'agencias' });
+        (window as any).dataLayer?.push({ event: 'generate_lead', form: 'agencias' });
         return setState('done');
       }
       const data = await res.json().catch(() => ({}));
