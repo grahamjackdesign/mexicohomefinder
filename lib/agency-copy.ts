@@ -1,0 +1,164 @@
+// Bilingual copy for /agencias. Spanish first.
+// Anything marked CONFIRM needs a business decision before launch.
+
+export type Lang = 'es' | 'en';
+
+export const copy = {
+  es: {
+    nav: { form: 'Publicar gratis' },
+    badge: 'Para agencias, brokers y agentes en todo México',
+    h1: 'Publica tus propiedades gratis durante 6 meses',
+    sub: 'Nosotros subimos tu inventario a Mexico Home Finder. Tú no tienes que cargar ni una sola propiedad.',
+    cta: 'Quiero publicar gratis',
+    cta2: 'Cómo funciona',
+    howTitle: 'Tú no mueves un dedo',
+    howSub: 'Nos encargamos de todo el trabajo pesado.',
+    steps: [
+      { t: 'Nos dejas tu sitio web', d: 'Solo necesitamos tus datos y la dirección de tu página. Tarda menos de un minuto.' },
+      { t: 'Nosotros importamos tu inventario', d: 'Copiamos tus propiedades —fotos, descripciones y precios— a nuestra plataforma y las revisamos una por una.' },
+      { t: 'Recibes consultas directas', d: 'Los compradores te contactan a ti. Tus propiedades salen con tu nombre y tus datos de contacto.' },
+    ],
+    worksTitle: 'Así funciona el sitio',
+    worksSub: 'Simple para el comprador, directo para ti.',
+    works: [
+      { t: 'El comprador busca', d: 'Filtra por ciudad, tipo de propiedad y precio, en español o inglés.' },
+      { t: 'Encuentra tu propiedad', d: 'Ve tu ficha con fotos, precio y descripción.' },
+      { t: 'Te envía su consulta', d: 'Completa el formulario de contacto de esa propiedad.' },
+      { t: 'Te llega directo a ti', d: 'La consulta llega a tu correo con los datos del comprador. Tú respondes y cierras.' },
+    ],
+    promiseTitle: 'Nunca cobraremos por los contactos',
+    promise: 'Ni comisión, ni cuota por contacto, ni por consulta. Los contactos son tuyos.',
+    priceTitle: 'Después de los 6 meses',
+    priceSub: 'Una tarifa anual simple. Sin comisiones ni cobro por contactos.',
+    priceUnit: 'al año + IVA',
+    tiers: [
+      { n: 'Hasta 20 propiedades', p: '$99' },
+      { n: '21 a 50 propiedades', p: '$199' },
+      { n: '51 a 100 propiedades', p: '$399' },
+    ],
+    priceNote: 'Precios en USD. ¿Más de 100 propiedades? Escríbenos. No se cobra nada sin tu aceptación expresa.',
+    statsTitle: 'Resultados que puedes comprobar',
+    statsSub: 'Datos reales de Google Analytics 4 de mexicohomefinder.com.',
+    statLabels: ['Usuarios activos', 'Sesiones', 'Visitas a fichas de propiedades'],
+    shotCaption: 'Captura de pantalla de Google Analytics 4',
+    benefitsTitle: 'Por qué publicar con nosotros',
+    benefits: [
+      { t: '6 meses gratis', d: 'Sin costo para publicar tus propiedades durante seis meses.' },
+      { t: 'Compradores extranjeros', d: 'Una plataforma pensada para compradores de Estados Unidos y Canadá que buscan en México.' },
+      { t: 'Bilingüe', d: 'Tu inventario se muestra en español e inglés.' },
+      { t: 'Los contactos son tuyos', d: 'Las consultas llegan directamente a ti. No nos interponemos entre tú y el cliente.' },
+      { t: 'Sin exclusividad', d: 'Sigue publicando donde ya lo haces. Puedes pedir que retiremos tus propiedades cuando quieras.' },
+      { t: 'Cobertura nacional', d: 'Para agencias de San Miguel de Allende, Puerto Vallarta, Los Cabos, Mérida, Playa del Carmen y todo el país.' },
+    ],
+    formTitle: 'Empieza hoy',
+    formSub: 'Déjanos tus datos y nos encargamos del resto.',
+    f: {
+      first: 'Nombre', last: 'Apellido', email: 'Correo electrónico', phone: 'Teléfono / WhatsApp',
+      url: 'Sitio web de tu agencia', urlPh: 'www.tuagencia.com',
+      consent: 'Autorizo a Mexico Home Finder a copiar las propiedades publicadas en el sitio web indicado —incluyendo fotografías, descripciones y precios— y a publicarlas en MexicoHomeFinder.com. Confirmo que tengo facultades para dar esta autorización en nombre de mi agencia y que cuento con los derechos sobre ese contenido.',
+      terms: 'Ver Términos y Condiciones', privacy: 'Aviso de Privacidad',
+      submit: 'Enviar', sending: 'Enviando…',
+    },
+    err: {
+      required: 'Completa todos los campos.', email: 'Correo electrónico no válido.', url: 'Dirección web no válida.',
+      consent: 'Debes aceptar la autorización para continuar.', generic: 'Algo salió mal. Inténtalo de nuevo.',
+      rate: 'Demasiados intentos. Espera un minuto.',
+    },
+    ok: { t: '¡Gracias!', d: 'Recibimos tu solicitud. Te escribiremos pronto para confirmar que tus propiedades ya están en línea.' },
+    faqTitle: 'Preguntas frecuentes',
+    faq: [
+      { q: '¿De verdad es gratis?', a: 'Sí. Publicar tus propiedades es gratis durante 6 meses.' },
+      // CONFIRM: what happens after 6 months (paid plan? stays free?). Do not launch with a promise you haven't decided.
+      { q: '¿Qué pasa después de los 6 meses?', a: 'Después de los 6 meses la tarifa anual es de $99 USD + IVA hasta 20 propiedades, $199 USD + IVA de 21 a 50 y $399 USD + IVA de 51 a 100. Te avisaremos antes de que termine el periodo y no se te cobra nada sin tu aceptación expresa. Nunca cobraremos por contactos ni comisiones.' },
+      { q: '¿Cómo obtienen mis propiedades?', a: 'Con tu autorización, copiamos las propiedades publicadas en tu sitio web. Revisamos cada una antes de publicarla.' },
+      { q: '¿Puedo pedir que retiren mis propiedades?', a: 'Sí, en cualquier momento. Escríbenos y las retiramos.' },
+      { q: '¿Quién recibe las consultas de los compradores?', a: 'Tú. Las consultas se envían directamente a tu correo.' },
+      { q: '¿Tengo que ser miembro de AMPI?', a: 'No. Está abierto a agencias, brokers y agentes independientes con sitio web propio.' },
+    ],
+    footNote: 'Mexico Home Finder es un portal de propiedades en México.',
+  },
+  en: {
+    nav: { form: 'List for free' },
+    badge: 'For agencies, brokers and agents across Mexico',
+    h1: 'List your properties free for 6 months',
+    sub: 'We put your inventory on Mexico Home Finder for you. You don’t have to upload a single property.',
+    cta: 'I want to list for free',
+    cta2: 'How it works',
+    howTitle: 'You don’t lift a finger',
+    howSub: 'We do all the heavy lifting.',
+    steps: [
+      { t: 'Give us your website', d: 'We only need your details and your website address. It takes under a minute.' },
+      { t: 'We import your inventory', d: 'We copy your listings — photos, descriptions and prices — onto our platform and review each one.' },
+      { t: 'You get direct enquiries', d: 'Buyers contact you. Your listings carry your name and contact details.' },
+    ],
+    worksTitle: 'How the site works',
+    worksSub: 'Simple for the buyer, direct for you.',
+    works: [
+      { t: 'The buyer searches', d: 'They filter by city, property type and price, in Spanish or English.' },
+      { t: 'They find your property', d: 'They see your listing with photos, price and description.' },
+      { t: 'They send an enquiry', d: 'They fill in the contact form on that property.' },
+      { t: 'It comes straight to you', d: 'The enquiry lands in your inbox with the buyer’s details. You reply and close.' },
+    ],
+    promiseTitle: 'We will never charge for leads',
+    promise: 'No commission, no per-lead fee, no per-enquiry fee. The leads are yours.',
+    priceTitle: 'After the 6 months',
+    priceSub: 'One simple annual fee. No commission and no charge for leads.',
+    priceUnit: 'per year + IVA',
+    tiers: [
+      { n: 'Up to 20 listings', p: '$99' },
+      { n: '21 to 50 listings', p: '$199' },
+      { n: '51 to 100 listings', p: '$399' },
+    ],
+    priceNote: 'Prices in USD. More than 100 listings? Get in touch. Nothing is charged without your express agreement.',
+    statsTitle: 'Results you can check',
+    statsSub: 'Real Google Analytics 4 data from mexicohomefinder.com.',
+    statLabels: ['Active users', 'Sessions', 'Property page views'],
+    shotCaption: 'Google Analytics 4 screenshot',
+    benefitsTitle: 'Why list with us',
+    benefits: [
+      { t: '6 months free', d: 'No cost to list your properties for six months.' },
+      { t: 'Foreign buyers', d: 'A platform built for US and Canadian buyers searching in Mexico.' },
+      { t: 'Bilingual', d: 'Your inventory is shown in Spanish and English.' },
+      { t: 'Leads are yours', d: 'Enquiries go straight to you. We never sit between you and the client.' },
+      { t: 'No exclusivity', d: 'Keep listing wherever you already do. Ask us to remove your listings any time.' },
+      { t: 'Nationwide', d: 'For agencies in San Miguel de Allende, Puerto Vallarta, Los Cabos, Mérida, Playa del Carmen and across the country.' },
+    ],
+    formTitle: 'Start today',
+    formSub: 'Leave your details and we’ll take care of the rest.',
+    f: {
+      first: 'First name', last: 'Last name', email: 'Email', phone: 'Phone / WhatsApp',
+      url: 'Your agency website', urlPh: 'www.youragency.com',
+      consent: 'I authorise Mexico Home Finder to copy the properties published on the website above — including photographs, descriptions and prices — and to publish them on MexicoHomeFinder.com. I confirm I have the authority to give this permission on behalf of my agency and that I hold the rights to that content.',
+      terms: 'View Terms and Conditions', privacy: 'Privacy Notice',
+      submit: 'Submit', sending: 'Sending…',
+    },
+    err: {
+      required: 'Please fill in every field.', email: 'Invalid email address.', url: 'Invalid website address.',
+      consent: 'You must tick the authorisation to continue.', generic: 'Something went wrong. Please try again.',
+      rate: 'Too many attempts. Please wait a minute.',
+    },
+    ok: { t: 'Thank you!', d: 'We’ve received your request. We’ll be in touch shortly to confirm your listings are live.' },
+    faqTitle: 'Frequently asked questions',
+    faq: [
+      { q: 'Is it really free?', a: 'Yes. Listing your properties is free for 6 months.' },
+      { q: 'What happens after 6 months?', a: 'After the 6 months the annual fee is $99 USD + IVA for up to 20 listings, $199 USD + IVA for 21 to 50 and $399 USD + IVA for 51 to 100. We’ll let you know before the period ends and you are never charged without your express agreement. We will never charge for leads or take commission.' },
+      { q: 'How do you get my listings?', a: 'With your permission, we copy the properties published on your website. We review each one before it goes live.' },
+      { q: 'Can I ask you to remove my listings?', a: 'Yes, at any time. Email us and we’ll take them down.' },
+      { q: 'Who receives buyer enquiries?', a: 'You do. Enquiries go straight to your email.' },
+      { q: 'Do I need to be an AMPI member?', a: 'No. It’s open to agencies, brokers and independent agents with their own website.' },
+    ],
+    footNote: 'Mexico Home Finder is a Mexico property portal.',
+  },
+} as const;
+
+// Bump when the agency terms change; stored with each consent.
+export const AGENCY_TERMS_VERSION = '2026-11-draft';
+
+// GA4 figures + screenshots. Fill these in, then drop the images in /public/images/agencias/.
+// Unfilled values are hidden in production and shown as dashed placeholders in dev.
+export const GA_STATS: (string | null)[] = [null, null, null];
+export const GA_PERIOD: string | null = null; // e.g. '1 Jun – 30 Nov 2026'
+export const GA_SHOTS: { src: string | null; alt: { es: string; en: string } }[] = [
+  { src: null, alt: { es: 'Informe de adquisición de usuarios en GA4', en: 'GA4 user acquisition report' } },
+  { src: null, alt: { es: 'Informe de páginas y pantallas en GA4', en: 'GA4 pages and screens report' } },
+];

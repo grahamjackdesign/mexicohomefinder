@@ -138,6 +138,14 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  href="/agencias"
+                  className="text-sm transition-colors hover:underline hover:text-white text-white/70"
+                >
+                  Para agencias / For agencies
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/terms"
                   className="text-sm transition-colors hover:underline hover:text-white text-white/70"
                 >

@@ -14,7 +14,7 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isHomePage = pathname === '/';
+  const isHomePage = pathname === '/' || pathname === '/agencias';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
