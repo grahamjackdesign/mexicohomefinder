@@ -13,6 +13,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@portabletext/react": "^6.0.2",
+    "@react-email/components": "^1.0.12",
     "@react-google-maps/api": "^2.20.8",
     "@sanity/image-url": "^1.2.0",
     "@sanity/vision": "^4.22.0",
@@ -26,10 +27,11 @@
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-swipeable": "^7.0.2",
-    "resend": "^6.10.0",
+    "resend": "^6.12.2",
     "sanity": "^4.22.0",
     "stripe": "^22.0.0",
-    "styled-components": "^6.3.8"
+    "styled-components": "^6.3.8",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

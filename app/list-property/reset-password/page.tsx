@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center">
-            <Home className="w-5 h-5" style={{ color: '#C1714F' }} />
+            <Home className="w-5 h-5" style={{ color: 'var(--brand-accent)' }} />
           </div>
           <div>
             <h1 className="text-xl font-bold text-white">{t.title}</h1>
@@ -142,7 +142,7 @@ export default function ResetPasswordPage() {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#C1714F' }}>
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-accent)' }}>
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
         <Header />
         <div className="p-6">
@@ -163,7 +163,7 @@ export default function ResetPasswordPage() {
               <Link
                 href="/list-property/forgot-password"
                 className="inline-block px-6 py-2.5 text-white font-semibold rounded-xl transition-colors"
-                style={{ backgroundColor: '#C1714F' }}
+                style={{ backgroundColor: 'var(--brand-accent)' }}
               >
                 {t.requestNew}
               </Link>
@@ -180,7 +180,7 @@ export default function ResetPasswordPage() {
               <Link
                 href="/list-property/login"
                 className="inline-block px-6 py-2.5 text-white font-semibold rounded-xl transition-colors"
-                style={{ backgroundColor: '#C1714F' }}
+                style={{ backgroundColor: 'var(--brand-accent)' }}
               >
                 {t.signIn}
               </Link>
@@ -236,7 +236,7 @@ export default function ResetPasswordPage() {
                   type="submit"
                   disabled={isLoading}
                   className="w-full py-3 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-                  style={{ backgroundColor: '#C1714F' }}
+                  style={{ backgroundColor: 'var(--brand-accent)' }}
                 >
                   {isLoading ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

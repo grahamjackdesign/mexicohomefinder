@@ -178,7 +178,7 @@ export default function OnboardingPage() {
             type="submit"
             disabled={loading || !agentUserId}
             className="w-full py-3 flex items-center justify-center gap-2 text-white font-semibold rounded-xl transition-all hover:brightness-110 disabled:opacity-50"
-            style={{ backgroundColor: '#C1714F' }}
+            style={{ backgroundColor: 'var(--brand-accent)' }}
           >
             {loading ? t.saving : (
               <>

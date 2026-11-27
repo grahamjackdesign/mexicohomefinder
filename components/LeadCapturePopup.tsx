@@ -103,14 +103,14 @@ export default function LeadCapturePopup() {
           /* Success State */
           <div className="p-8 text-center">
             <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
-                 style={{ backgroundColor: '#E8EEF4' }}>
-              <CheckCircle className="w-8 h-8" style={{ color: '#C85A3E' }} />
+                 style={{ backgroundColor: 'var(--brand-wash)' }}>
+              <CheckCircle className="w-8 h-8" style={{ color: 'var(--brand-accent)' }} />
             </div>
-            <h3 className="text-2xl font-bold mb-2" style={{ color: '#2C4563' }}>
+            <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--brand-ink)' }}>
               Your Guide is Downloading!
             </h3>
             <p className="text-gray-600">
-              Check your downloads folder. We&apos;ve also sent a copy to your email.
+              Check your downloads folder. If it didn&apos;t open, check your pop-up blocker.
             </p>
           </div>
         ) : (
@@ -119,14 +119,14 @@ export default function LeadCapturePopup() {
             <div className="px-8 pt-8 pb-4">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center"
-                     style={{ backgroundColor: '#E8EEF4' }}>
-                  <Download className="w-6 h-6" style={{ color: '#C85A3E' }} />
+                     style={{ backgroundColor: 'var(--brand-wash)' }}>
+                  <Download className="w-6 h-6" style={{ color: 'var(--brand-accent)' }} />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: '#C85A3E' }}>
+                  <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: 'var(--brand-accent)' }}>
                     Free Guide
                   </p>
-                  <h3 className="text-xl font-bold" style={{ color: '#2C4563' }}>
+                  <h3 className="text-xl font-bold" style={{ color: 'var(--brand-ink)' }}>
                     Buying Property in Mexico
                   </h3>
                 </div>
@@ -150,8 +150,8 @@ export default function LeadCapturePopup() {
                   'Visa & tax info',
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-1.5">
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#C85A3E' }} />
-                    <span style={{ color: '#2C4563' }}>{item}</span>
+                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--brand-accent)' }} />
+                    <span style={{ color: 'var(--brand-ink)' }}>{item}</span>
                   </div>
                 ))}
               </div>
@@ -186,7 +186,7 @@ export default function LeadCapturePopup() {
                   type="submit"
                   disabled={status === 'submitting'}
                   className="w-full py-3 rounded-xl font-semibold text-white transition-all hover:shadow-lg disabled:opacity-50 text-sm"
-                  style={{ backgroundColor: '#C85A3E' }}
+                  style={{ backgroundColor: 'var(--brand-accent)' }}
                 >
                   {status === 'submitting' ? (
                     <span className="flex items-center justify-center gap-2">

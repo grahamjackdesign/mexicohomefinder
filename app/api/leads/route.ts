@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin, supabaseServer } from '@/lib/supabase';
 import { Resend } from 'resend';
+import { esc } from '@/lib/escape-html';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'jack@brokerlink.mx';
@@ -49,6 +50,10 @@ export async function POST(request: NextRequest) {
 
     if (leadError) {
       console.error('Error saving lead:', leadError);
+      // Don't tell the buyer it worked if the lead wasn't stored and nobody can be emailed.
+      if (!ownerEmail) {
+        return NextResponse.json({ error: 'Failed to save enquiry' }, { status: 500 });
+      }
     }
 
     // Send email to property owner
@@ -74,7 +79,7 @@ export async function POST(request: NextRequest) {
                     <!-- Body EN -->
                     <tr>
                       <td style="padding:32px 32px 0;">
-                        <p style="margin:0 0 16px;font-size:15px;color:#111;">Hi ${ownerName},</p>
+                        <p style="margin:0 0 16px;font-size:15px;color:#111;">Hi ${esc(ownerName)},</p>
                         <p style="margin:0 0 16px;font-size:15px;color:#444;line-height:1.6;">
                           You have received a new enquiry for your property on Mexico Home Finder.
                         </p>
@@ -88,8 +93,8 @@ export async function POST(request: NextRequest) {
                           <tr>
                             <td style="padding:16px 20px;">
                               <p style="margin:0 0 4px;font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.5px;">Property / Propiedad</p>
-                              <p style="margin:0 0 4px;font-size:15px;font-weight:600;color:#111;">${property_title}</p>
-                              ${propertyLocation ? `<p style="margin:0;font-size:13px;color:#666;">${propertyLocation}</p>` : ''}
+                              <p style="margin:0 0 4px;font-size:15px;font-weight:600;color:#111;">${esc(property_title)}</p>
+                              ${propertyLocation ? `<p style="margin:0;font-size:13px;color:#666;">${esc(propertyLocation)}</p>` : ''}
                               <p style="margin:8px 0 0;font-size:11px;color:#bbb;">Ref: ${propertyRef}</p>
                             </td>
                           </tr>
@@ -107,7 +112,7 @@ export async function POST(request: NextRequest) {
                               <p style="margin:0;font-size:12px;color:#999;">Name / Nombre</p>
                             </td>
                             <td style="padding:12px 16px;border-bottom:1px solid #e5e5e5;">
-                              <p style="margin:0;font-size:14px;font-weight:600;color:#111;">${name}</p>
+                              <p style="margin:0;font-size:14px;font-weight:600;color:#111;">${esc(name)}</p>
                             </td>
                           </tr>
                           <tr>
@@ -115,7 +120,7 @@ export async function POST(request: NextRequest) {
                               <p style="margin:0;font-size:12px;color:#999;">Email</p>
                             </td>
                             <td style="padding:12px 16px;border-bottom:1px solid #e5e5e5;">
-                              <a href="mailto:${email}" style="color:#C1714F;text-decoration:none;font-size:14px;">${email}</a>
+                              <a href="mailto:${esc(email)}" style="color:#C1714F;text-decoration:none;font-size:14px;">${esc(email)}</a>
                             </td>
                           </tr>
                           ${phone ? `
@@ -124,7 +129,7 @@ export async function POST(request: NextRequest) {
                               <p style="margin:0;font-size:12px;color:#999;">Phone / Teléfono</p>
                             </td>
                             <td style="padding:12px 16px;border-bottom:1px solid #e5e5e5;">
-                              <a href="tel:${phone}" style="color:#C1714F;text-decoration:none;font-size:14px;">${phone}</a>
+                              <a href="tel:${esc(phone)}" style="color:#C1714F;text-decoration:none;font-size:14px;">${esc(phone)}</a>
                             </td>
                           </tr>
                           ` : ''}
@@ -134,7 +139,7 @@ export async function POST(request: NextRequest) {
                               <p style="margin:0;font-size:12px;color:#999;">Message / Mensaje</p>
                             </td>
                             <td style="padding:12px 16px;">
-                              <p style="margin:0;font-size:14px;color:#333;line-height:1.6;white-space:pre-wrap;">${message}</p>
+                              <p style="margin:0;font-size:14px;color:#333;line-height:1.6;white-space:pre-wrap;">${esc(message)}</p>
                             </td>
                           </tr>
                           ` : ''}
@@ -145,9 +150,9 @@ export async function POST(request: NextRequest) {
                     <!-- CTA -->
                     <tr>
                       <td style="padding:24px 32px;">
-                        <a href="mailto:${email}?subject=Re: ${encodeURIComponent(property_title)}"
+                        <a href="mailto:${esc(email)}?subject=Re: ${encodeURIComponent(property_title)}"
                            style="display:inline-block;padding:12px 24px;background:#C1714F;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">
-                          Reply to ${name} →
+                          Reply to ${esc(name)} →
                         </a>
                       </td>
                     </tr>
@@ -162,7 +167,7 @@ export async function POST(request: NextRequest) {
                     <!-- Body ES -->
                     <tr>
                       <td style="padding:24px 32px 0;">
-                        <p style="margin:0 0 16px;font-size:15px;color:#111;">Hola ${ownerName},</p>
+                        <p style="margin:0 0 16px;font-size:15px;color:#111;">Hola ${esc(ownerName)},</p>
                         <p style="margin:0 0 16px;font-size:15px;color:#444;line-height:1.6;">
                           Has recibido una nueva consulta para tu propiedad en Mexico Home Finder. Los datos de contacto del interesado se encuentran arriba.
                         </p>

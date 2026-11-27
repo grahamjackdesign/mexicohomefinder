@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { adminFetch } from '@/lib/admin-fetch';
 import {
   CheckCircle, XCircle, Clock, AlertCircle,
   ChevronDown, ChevronUp, LogOut, Home, MapPin, Eye,
@@ -226,7 +227,7 @@ export default function AdminPropertiesPage() {
 
   const handleApprove = async (id: string, source: Panel) => {
     setProcessing(id);
-    const res = await fetch('/api/admin/update-property', {
+    const res = await adminFetch('/api/admin/update-property', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -259,7 +260,7 @@ export default function AdminPropertiesPage() {
       return;
     }
     setProcessing(id);
-    const res = await fetch('/api/admin/update-property', {
+    const res = await adminFetch('/api/admin/update-property', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -8,6 +8,7 @@ import Footer from '@/components/Footer';
 import HeroSlideshow from '@/components/HeroSlideshow';
 import PropertyCard from '@/components/PropertyCard';
 import ContactForm from '@/components/ContactForm';
+import AiSearchPanel from '@/components/AiSearchPanel';
 import { supabaseServer } from '@/lib/supabase';
 import { client, urlFor } from '@/lib/sanity';
 import { MapPin, Shield, Users, TrendingUp, Star, Home, ArrowRight, Clock } from 'lucide-react';
@@ -15,10 +16,10 @@ import { MapPin, Shield, Users, TrendingUp, Star, Home, ArrowRight, Clock } from
 export const revalidate = 60;
 
 // Color Palette
-// Cream: #F5F1E8
-// Terracotta: #C85A3E
-// Blue: #2C4563
-// Light Blue: #E8EEF4
+// Cream: var(--brand-bg)
+// Terracotta: var(--brand-accent)
+// Blue: var(--brand-ink)
+// Light Blue: var(--brand-wash)
 
 const FEATURED_LOCATIONS = [
   {
@@ -110,15 +111,18 @@ export default async function HomePage() {
       {/* Hero Section - Slideshow with Ken Burns Effect */}
       <HeroSlideshow />
 
+      {/* AI-assisted search. Hidden unless NEXT_PUBLIC_AI_SEARCH_ENABLED=true */}
+      <AiSearchPanel />
+
       {/* Featured Properties */}
       {featuredPropertiesEn && featuredPropertiesEn.length > 0 && (
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--brand-surface)] mx-3 sm:mx-4 mt-3 sm:mt-4 rounded-[var(--radius-panel)]">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: '#2C4563' }}>
-                Featured <span style={{ color: '#C85A3E' }}>Properties</span>
+              <h2 className="text-3xl sm:text-5xl font-light mb-4" style={{ color: 'var(--brand-ink)' }}>
+                Featured Properties
               </h2>
-              <p className="text-lg" style={{ color: '#2C4563', opacity: 0.7 }}>
+              <p className="text-lg" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
                 Handpicked homes from our most trusted agents
               </p>
             </div>
@@ -132,8 +136,8 @@ export default async function HomePage() {
             <div className="text-center mt-10">
               <Link
                 href="/properties"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white transition-all hover:shadow-lg"
-                style={{ backgroundColor: '#C85A3E' }}
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-normal text-white transition-all hover:shadow-lg"
+                style={{ backgroundColor: 'var(--brand-accent)' }}
               >
                 View All Properties
                 <ArrowRight className="w-5 h-5" />
@@ -144,13 +148,13 @@ export default async function HomePage() {
       )}
 
       {/* Popular Locations */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: '#F5F1E8' }}>
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--brand-wash)] mx-3 sm:mx-4 mt-3 sm:mt-4 rounded-[var(--radius-panel)]">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: '#2C4563' }}>
-              Explore Mexico's <span style={{ color: '#C85A3E' }}>Top Destinations</span>
+            <h2 className="text-3xl sm:text-5xl font-light mb-4" style={{ color: 'var(--brand-ink)' }}>
+              Explore Mexico's Top Destinations
             </h2>
-            <p className="text-lg max-w-2xl mx-auto" style={{ color: '#2C4563', opacity: 0.7 }}>
+            <p className="text-lg max-w-2xl mx-auto" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
               From charming colonial towns to pristine beaches—discover where Americans are making Mexico home
             </p>
           </div>
@@ -160,7 +164,7 @@ export default async function HomePage() {
               <Link
                 key={location.name}
                 href={`/properties?state=${encodeURIComponent(location.state)}&municipality=${encodeURIComponent(location.name)}`}
-                className="group relative rounded-2xl overflow-hidden aspect-[3/4] shadow-lg hover:shadow-2xl transition-all"
+                className="group relative rounded-[var(--radius-card)] overflow-hidden aspect-[3/4] transition-all"
               >
                 <Image
                   src={location.image}
@@ -170,14 +174,14 @@ export default async function HomePage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <h3 className="text-xl font-bold text-white mb-2">
+                  <h3 className="text-2xl font-light text-white mb-2">
                     {location.name}
                   </h3>
                   <p className="text-sm text-gray-200 mb-4">
                     {location.description}
                   </p>
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white"
-                       style={{ backgroundColor: '#C85A3E' }}>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-normal text-white"
+                       style={{ backgroundColor: 'var(--brand-accent)' }}>
                     Explore <ArrowRight className="w-4 h-4" />
                   </div>
                 </div>
@@ -188,13 +192,13 @@ export default async function HomePage() {
       </section>
 
       {/* Buying Guide / Blog Section */}
-      <section id="buying-guide" className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+      <section id="buying-guide" className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--brand-surface)] mx-3 sm:mx-4 mt-3 sm:mt-4 rounded-[var(--radius-panel)]">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: '#2C4563' }}>
-              Buying <span style={{ color: '#C85A3E' }}>Guide</span>
+            <h2 className="text-3xl sm:text-5xl font-light mb-4" style={{ color: 'var(--brand-ink)' }}>
+              Buying Guide
             </h2>
-            <p className="text-lg max-w-2xl mx-auto" style={{ color: '#2C4563', opacity: 0.7 }}>
+            <p className="text-lg max-w-2xl mx-auto" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
               Expert advice and insights to help you navigate buying property in Mexico
             </p>
           </div>
@@ -205,7 +209,7 @@ export default async function HomePage() {
                 <Link
                   key={post._id}
                   href={`/blog/${post.slug.current}`}
-                  className="group bg-white rounded-xl overflow-hidden border border-gray-100 hover:shadow-xl transition-all hover:-translate-y-1"
+                  className="group bg-[var(--brand-bg)] rounded-[var(--radius-card)] overflow-hidden transition-all hover:-translate-y-1"
                 >
                   {post.mainImage && (
                     <div className="relative aspect-[16/10]">
@@ -220,12 +224,12 @@ export default async function HomePage() {
                   <div className="p-5">
                     <div className="flex items-center gap-3 mb-3">
                       {post.categories && post.categories[0] && (
-                        <span className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wide rounded"
-                              style={{ backgroundColor: '#E8EEF4', color: '#2C4563' }}>
+                        <span className="px-3 py-1 text-xs font-normal uppercase tracking-[0.15em] rounded-full"
+                              style={{ backgroundColor: 'var(--brand-wash)', color: 'var(--brand-ink)' }}>
                           {post.categories[0].title}
                         </span>
                       )}
-                      <span className="text-xs flex items-center gap-1" style={{ color: '#2C4563', opacity: 0.5 }}>
+                      <span className="text-xs flex items-center gap-1" style={{ color: 'var(--brand-ink)', opacity: 0.5 }}>
                         <Clock className="w-3 h-3" />
                         {new Date(post.publishedAt).toLocaleDateString('en-US', {
                           month: 'short',
@@ -233,16 +237,16 @@ export default async function HomePage() {
                         })}
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold mb-2 line-clamp-2 group-hover:transition-colors"
-                        style={{ color: '#2C4563' }}>
+                    <h3 className="text-lg font-normal mb-2 line-clamp-2 group-hover:transition-colors"
+                        style={{ color: 'var(--brand-ink)' }}>
                       {post.title}
                     </h3>
                     {post.excerpt && (
-                      <p className="text-sm line-clamp-2 mb-3" style={{ color: '#2C4563', opacity: 0.6 }}>
+                      <p className="text-sm line-clamp-2 mb-3" style={{ color: 'var(--brand-ink)', opacity: 0.6 }}>
                         {post.excerpt}
                       </p>
                     )}
-                    <span className="text-sm font-semibold flex items-center gap-1" style={{ color: '#C85A3E' }}>
+                    <span className="text-sm font-semibold flex items-center gap-1" style={{ color: 'var(--brand-accent)' }}>
                       Read More
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </span>
@@ -251,7 +255,7 @@ export default async function HomePage() {
               ))}
             </div>
           ) : (
-            <p className="text-center py-8" style={{ color: '#2C4563', opacity: 0.5 }}>
+            <p className="text-center py-8" style={{ color: 'var(--brand-ink)', opacity: 0.5 }}>
               Blog posts coming soon!
             </p>
           )}
@@ -259,8 +263,8 @@ export default async function HomePage() {
           <div className="text-center mt-10">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg"
-              style={{ backgroundColor: '#E8EEF4', color: '#2C4563' }}
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-normal transition-all hover:shadow-lg"
+              style={{ backgroundColor: 'var(--brand-wash)', color: 'var(--brand-ink)' }}
             >
               View All Articles
               <ArrowRight className="w-5 h-5" />
@@ -270,13 +274,13 @@ export default async function HomePage() {
       </section>
 
       {/* Why Choose Us */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: '#F5F1E8' }}>
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--brand-wash)] mx-3 sm:mx-4 mt-3 sm:mt-4 rounded-[var(--radius-panel)]">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: '#2C4563' }}>
-              Why Clients <span style={{ color: '#C85A3E' }}>Trust Us</span>
+            <h2 className="text-3xl sm:text-5xl font-light mb-4" style={{ color: 'var(--brand-ink)' }}>
+              Why Clients Trust Us
             </h2>
-            <p className="text-lg max-w-2xl mx-auto" style={{ color: '#2C4563', opacity: 0.7 }}>
+            <p className="text-lg max-w-2xl mx-auto" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
               We understand the unique challenges of buying property in Mexico as a foreigner
             </p>
           </div>
@@ -284,14 +288,14 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {WHY_CHOOSE_US.map((item, index) => (
               <div key={index} className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
-                     style={{ backgroundColor: '#E8EEF4' }}>
-                  <item.icon className="w-8 h-8" style={{ color: '#C85A3E' }} />
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4"
+                     style={{ backgroundColor: 'var(--brand-wash)' }}>
+                  <item.icon className="w-8 h-8" style={{ color: 'var(--brand-accent)' }} />
                 </div>
-                <h3 className="text-lg font-bold mb-2" style={{ color: '#2C4563' }}>
+                <h3 className="text-lg font-normal mb-2" style={{ color: 'var(--brand-ink)' }}>
                   {item.title}
                 </h3>
-                <p className="text-sm" style={{ color: '#2C4563', opacity: 0.7 }}>
+                <p className="text-sm" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
                   {item.description}
                 </p>
               </div>
@@ -299,37 +303,37 @@ export default async function HomePage() {
           </div>
 
           {/* Stats Bar */}
-          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 p-8 rounded-2xl"
+          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 p-8 rounded-[var(--radius-card)]"
                style={{ backgroundColor: '#fff' }}>
             <div className="text-center">
-              <div className="text-4xl font-bold mb-2" style={{ color: '#C85A3E' }}>
+              <div className="text-4xl sm:text-5xl font-light mb-2" style={{ color: 'var(--brand-accent)' }}>
                 1,000+
               </div>
-              <div className="text-sm font-semibold" style={{ color: '#2C4563', opacity: 0.7 }}>
+              <div className="text-sm font-semibold" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
                 Curated Listings
               </div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-bold mb-2" style={{ color: '#C85A3E' }}>
+              <div className="text-4xl sm:text-5xl font-light mb-2" style={{ color: 'var(--brand-accent)' }}>
                 100+
               </div>
-              <div className="text-sm font-semibold" style={{ color: '#2C4563', opacity: 0.7 }}>
+              <div className="text-sm font-semibold" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
                 Verified Agents
               </div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-bold mb-2" style={{ color: '#C85A3E' }}>
+              <div className="text-4xl sm:text-5xl font-light mb-2" style={{ color: 'var(--brand-accent)' }}>
                 12+
               </div>
-              <div className="text-sm font-semibold" style={{ color: '#2C4563', opacity: 0.7 }}>
+              <div className="text-sm font-semibold" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
                 Prime Regions
               </div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-bold mb-2" style={{ color: '#C85A3E' }}>
+              <div className="text-4xl sm:text-5xl font-light mb-2" style={{ color: 'var(--brand-accent)' }}>
                 95%
               </div>
-              <div className="text-sm font-semibold" style={{ color: '#2C4563', opacity: 0.7 }}>
+              <div className="text-sm font-semibold" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
                 Client Satisfaction
               </div>
             </div>
@@ -338,11 +342,11 @@ export default async function HomePage() {
       </section>
 
       {/* How It Works */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: '#2C4563' }}>
+      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: 'var(--brand-ink)' }}>
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-              Your Journey to <span style={{ color: '#C85A3E' }}>Mexican Property Ownership</span>
+              Your Journey to Mexican Property Ownership
             </h2>
             <p className="text-lg text-white/80 max-w-2xl mx-auto">
               We guide you through every step of the process
@@ -375,7 +379,7 @@ export default async function HomePage() {
                 )}
                 
                 <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-                  <div className="text-5xl font-bold mb-4" style={{ color: '#C85A3E', opacity: 0.5 }}>
+                  <div className="text-5xl font-bold mb-4" style={{ color: 'var(--brand-accent)', opacity: 0.5 }}>
                     {item.step}
                   </div>
                   <h3 className="text-xl font-bold text-white mb-3">
@@ -392,13 +396,13 @@ export default async function HomePage() {
       </section>
 
       {/* Contact Form */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white" id="contact-form">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--brand-surface)] mx-3 sm:mx-4 mt-3 sm:mt-4 mb-3 sm:mb-4 rounded-[var(--radius-panel)]" id="contact-form">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: '#2C4563' }}>
+            <h2 className="text-3xl sm:text-5xl font-light mb-4" style={{ color: 'var(--brand-ink)' }}>
               Ready to Get Started?
             </h2>
-            <p className="text-lg" style={{ color: '#2C4563', opacity: 0.7 }}>
+            <p className="text-lg" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
               Our team is here to answer your questions and guide you through the process
             </p>
           </div>
@@ -407,23 +411,23 @@ export default async function HomePage() {
       </section>
 
       {/* Agent CTA */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: '#F5F1E8' }}>
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--brand-wash)] mx-3 sm:mx-4 mt-3 sm:mt-4 rounded-[var(--radius-panel)]">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-6"
-               style={{ backgroundColor: '#E8EEF4' }}>
-            <Users className="w-8 h-8" style={{ color: '#C85A3E' }} />
+               style={{ backgroundColor: 'var(--brand-wash)' }}>
+            <Users className="w-8 h-8" style={{ color: 'var(--brand-accent)' }} />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: '#2C4563' }}>
+          <h2 className="text-3xl sm:text-5xl font-light mb-4" style={{ color: 'var(--brand-ink)' }}>
             Are You a Real Estate Agent?
           </h2>
-          <p className="text-lg mb-8 max-w-2xl mx-auto" style={{ color: '#2C4563', opacity: 0.7 }}>
+          <p className="text-lg mb-8 max-w-2xl mx-auto" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
             Join MexicoHomeFinder and connect with serious American & Canadian Homeseekers. 
             Get your listings in front of qualified international clients with real budgets.
           </p>
           <Link
             href="/#contact-form"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white transition-all hover:shadow-lg"
-            style={{ backgroundColor: '#2C4563' }}
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-normal text-white transition-all hover:shadow-lg"
+            style={{ backgroundColor: 'var(--brand-ink)' }}
           >
             List Your Properties Free
             <ArrowRight className="w-5 h-5" />

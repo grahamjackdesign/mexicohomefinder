@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { Resend } from 'resend'
+import { requireAdmin } from '@/lib/admin-auth'
+import { esc } from '@/lib/escape-html'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(req)
+  if (denied) return denied
+
   if (!supabaseAdmin) {
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }
@@ -62,7 +67,7 @@ export async function POST(req: NextRequest) {
                   ${propertyImage ? `
                   <tr>
                     <td style="padding:0;">
-                      <img src="${propertyImage}" alt="${property.title}" width="560" style="display:block;width:100%;height:240px;object-fit:cover;" />
+                      <img src="${esc(propertyImage)}" alt="${esc(property.title)}" width="560" style="display:block;width:100%;height:240px;object-fit:cover;" />
                     </td>
                   </tr>
                   ` : ''}
@@ -77,7 +82,7 @@ export async function POST(req: NextRequest) {
                   <!-- Body -->
                   <tr>
                     <td style="padding:36px 40px 28px;">
-                      <p style="margin:0 0 20px;font-size:22px;color:#1a1a1a;line-height:1.3;">Hi ${firstName},</p>
+                      <p style="margin:0 0 20px;font-size:22px;color:#1a1a1a;line-height:1.3;">Hi ${esc(firstName)},</p>
                       <p style="margin:0 0 16px;font-size:16px;color:#444;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">Great news — your property has been approved and is now live on Mexico Home Finder. Buyers and renters searching in your area can find it today.</p>
 
                       <!-- Listing title -->
@@ -85,7 +90,7 @@ export async function POST(req: NextRequest) {
                         <tr>
                           <td style="padding:12px 20px;">
                             <p style="margin:0 0 4px;font-size:11px;color:#b87333;text-transform:uppercase;letter-spacing:0.8px;font-weight:600;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">Listed property</p>
-                            <p style="margin:0;font-size:17px;font-weight:600;color:#1a1a1a;">${property.title}</p>
+                            <p style="margin:0;font-size:17px;font-weight:600;color:#1a1a1a;">${esc(property.title)}</p>
                           </td>
                         </tr>
                       </table>
@@ -178,7 +183,7 @@ export async function POST(req: NextRequest) {
                   <!-- Body -->
                   <tr>
                     <td style="padding:36px 40px 28px;">
-                      <p style="margin:0 0 20px;font-size:22px;color:#1a1a1a;line-height:1.3;">Hi ${firstName},</p>
+                      <p style="margin:0 0 20px;font-size:22px;color:#1a1a1a;line-height:1.3;">Hi ${esc(firstName)},</p>
                       <p style="margin:0 0 16px;font-size:16px;color:#444;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">${actionText}</p>
 
                       <!-- Listing title -->
@@ -186,7 +191,7 @@ export async function POST(req: NextRequest) {
                         <tr>
                           <td style="padding:12px 20px;">
                             <p style="margin:0 0 4px;font-size:11px;color:#b87333;text-transform:uppercase;letter-spacing:0.8px;font-weight:600;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">Your listing</p>
-                            <p style="margin:0;font-size:17px;font-weight:600;color:#1a1a1a;">${property.title}</p>
+                            <p style="margin:0;font-size:17px;font-weight:600;color:#1a1a1a;">${esc(property.title)}</p>
                           </td>
                         </tr>
                       </table>
@@ -196,7 +201,7 @@ export async function POST(req: NextRequest) {
                         <tr>
                           <td style="padding:16px 20px;">
                             <p style="margin:0 0 6px;font-size:11px;color:#c97b3a;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">Reason</p>
-                            <p style="margin:0;font-size:14px;color:#444;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">${rejection_reason}</p>
+                            <p style="margin:0;font-size:14px;color:#444;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">${esc(rejection_reason)}</p>
                           </td>
                         </tr>
                       </table>

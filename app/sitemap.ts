@@ -43,20 +43,6 @@ export default async function sitemap() {
     },
   ];
 
-  // Location pages (popular destinations)
-  const locationPages = [
-    'san-miguel-de-allende',
-    'puerto-vallarta',
-    'playa-del-carmen',
-    'tulum',
-    'los-cabos',
-  ].map((location) => ({
-    url: `${baseUrl}/properties?location=${location}`,
-    lastModified: new Date(),
-    changeFrequency: 'daily',
-    priority: 0.8,
-  }));
-
   // Property pages
   const propertyPages =
     properties?.map((property) => ({
@@ -66,5 +52,5 @@ export default async function sitemap() {
       priority: 0.6,
     })) || [];
 
-  return [...staticPages, ...locationPages, ...propertyPages];
+  return [...staticPages, ...propertyPages];
 }

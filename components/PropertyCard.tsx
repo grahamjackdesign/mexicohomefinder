@@ -88,7 +88,7 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
   return (
     <Link
       href={`/properties/${property.id}`}
-      className="group block bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100"
+      className="group block bg-white rounded-[var(--radius-card)] hover:-translate-y-1 transition-all duration-300 overflow-hidden border border-[var(--brand-line)]"
       onMouseEnter={() => onHover?.(property)}
       onMouseLeave={() => onHover?.(null)}
     >
@@ -154,10 +154,10 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
         {/* Top Left - Listing Type Badge */}
         <div className="absolute top-3 left-3">
           <span
-            className={`px-3 py-1 text-xs font-bold rounded-full text-white shadow-md ${
+            className={`px-3 py-1 text-xs font-normal tracking-wide rounded-full text-white ${
               property.listing_type === 'sale'
-                ? 'bg-green-600'
-                : 'bg-blue-600'
+                ? 'bg-[var(--brand-accent)]'
+                : 'bg-[var(--brand-accent-2)]'
             }`}
           >
             {property.listing_type === 'sale' ? 'For Sale' : 'For Rent'}
@@ -167,7 +167,7 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
         {/* Top Right - Featured Badge */}
         {property.featured && (
           <div className="absolute top-3 right-3">
-            <span className="px-3 py-1 bg-amber-500 text-white text-xs font-bold rounded-full shadow-md">
+            <span className="px-3 py-1 bg-white/90 text-[var(--brand-ink)] text-xs font-normal tracking-wide rounded-full">
               Featured
             </span>
           </div>
@@ -184,12 +184,12 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
       {/* Content */}
       <div className="p-5">
         {/* Price */}
-        <div className="text-2xl font-bold text-primary mb-2">
+        <div className="text-2xl font-normal text-[var(--brand-ink)] mb-2">
           {formatPrice(property.price, property.currency)}
         </div>
 
         {/* Title */}
-        <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-secondary transition-colors">
+        <h3 className="font-normal text-[var(--brand-ink)] mb-2 line-clamp-2 group-hover:text-secondary transition-colors">
           {property.title}
         </h3>
 

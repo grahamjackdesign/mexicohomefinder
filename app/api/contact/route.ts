@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { esc } from '@/lib/escape-html';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -27,31 +28,31 @@ export async function POST(request: NextRequest) {
           <table style="width: 100%; border-collapse: collapse;">
             <tr>
               <td style="padding: 10px 0; border-bottom: 1px solid #e2e6ed; color: #5a6478;">Name:</td>
-              <td style="padding: 10px 0; border-bottom: 1px solid #e2e6ed; font-weight: bold;">${name}</td>
+              <td style="padding: 10px 0; border-bottom: 1px solid #e2e6ed; font-weight: bold;">${esc(name)}</td>
             </tr>
             <tr>
               <td style="padding: 10px 0; border-bottom: 1px solid #e2e6ed; color: #5a6478;">Email:</td>
               <td style="padding: 10px 0; border-bottom: 1px solid #e2e6ed;">
-                <a href="mailto:${email}" style="color: #D4745E;">${email}</a>
+                <a href="mailto:${esc(email)}" style="color: #D4745E;">${esc(email)}</a>
               </td>
             </tr>
             ${phone ? `
             <tr>
               <td style="padding: 10px 0; border-bottom: 1px solid #e2e6ed; color: #5a6478;">Phone:</td>
               <td style="padding: 10px 0; border-bottom: 1px solid #e2e6ed;">
-                <a href="tel:${phone}" style="color: #D4745E;">${phone}</a>
+                <a href="tel:${esc(phone)}" style="color: #D4745E;">${esc(phone)}</a>
               </td>
             </tr>
             ` : ''}
           </table>
           
           <h2 style="color: #1a3a52; margin-top: 30px;">Message</h2>
-          <p style="background-color: white; padding: 15px; border-radius: 8px; white-space: pre-wrap; border-left: 4px solid #D4745E;">${message}</p>
+          <p style="background-color: white; padding: 15px; border-radius: 8px; white-space: pre-wrap; border-left: 4px solid #D4745E;">${esc(message)}</p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="mailto:${email}?subject=Re: Your inquiry on MexicoHomeFinder" 
+            <a href="mailto:${esc(email)}?subject=Re: Your inquiry on MexicoHomeFinder" 
                style="display: inline-block; background-color: #D4745E; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;">
-              Reply to ${name} →
+              Reply to ${esc(name)} →
             </a>
           </div>
         </div>

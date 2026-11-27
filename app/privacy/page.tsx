@@ -243,7 +243,7 @@ export default function PrivacyPolicyPage() {
                 If you have any questions, concerns, or requests regarding this Privacy Policy or our privacy practices, please contact us at:
               </p>
               <p className="text-gray-700">
-                Email: jack@brokerlink.com<br />
+                Email: jack@brokerlink.mx<br />
                 Address: San Miguel de Allende, Guanajuato, Mexico
               </p>
             </section>

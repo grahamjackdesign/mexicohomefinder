@@ -8,19 +8,19 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#000f37',
-          light: '#001a4d',
-          dark: '#000a26',
+          DEFAULT: '#2b2a28',
+          light: '#3a3835',
+          dark: '#1f1e1c',
         },
         secondary: {
-          DEFAULT: '#0099cc',
-          light: '#00b8f0',
-          dark: '#007aa3',
+          DEFAULT: '#5c5750',
+          light: '#77716a',
+          dark: '#3a3835',
         },
       },
       fontFamily: {
-        sans: ['DM Sans', 'system-ui', 'sans-serif'],
-        display: ['Playfair Display', 'Georgia', 'serif'],
+        sans: ['Jost', 'system-ui', 'sans-serif'],
+        display: ['Jost', 'system-ui', 'sans-serif'],
       },
     },
   },

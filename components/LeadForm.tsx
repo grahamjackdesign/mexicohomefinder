@@ -204,7 +204,7 @@ export default function LeadForm({ property }: Props) {
           type="submit"
           disabled={isSubmitting}
           className="w-full py-4 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 hover:brightness-110"
-          style={{ backgroundColor: '#C1714F' }}
+          style={{ backgroundColor: 'var(--brand-accent)' }}
         >
           {isSubmitting ? (
             <>

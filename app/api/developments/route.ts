@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseServer } from '@/lib/supabase';
+import { supabaseServer, supabaseAdmin } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/admin-auth';
 
 // GET /api/developments - List all developments
 export async function GET() {
@@ -17,10 +18,12 @@ export async function GET() {
 
 // POST /api/developments - Create new development
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
   try {
     const body = await request.json();
 
-    const { data, error } = await supabaseServer
+    const { data, error } = await supabaseAdmin!
       .from('developments')
       .insert([body])
       .select()

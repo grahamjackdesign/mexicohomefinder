@@ -1,16 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseServer } from '@/lib/supabase';
+import { supabaseAdmin } from '@/lib/supabase';
+import { requireAdmin } from '@/lib/admin-auth';
 
 // PUT /api/developments/[id] - Update development
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const body = await request.json();
 
-    const { data, error } = await supabaseServer
+    const { data, error } = await supabaseAdmin!
       .from('developments')
       .update(body)
       .eq('id', id)
@@ -32,9 +35,11 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
   const { id } = await params;
   
-  const { error } = await supabaseServer
+  const { error } = await supabaseAdmin!
     .from('developments')
     .delete()
     .eq('id', id);

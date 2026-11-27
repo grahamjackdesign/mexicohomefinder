@@ -9,7 +9,8 @@ Disallow: /api/
 Disallow: /dashboard/
 Disallow: /admin/
 Disallow: /list-property/login
-Disallow: /list-property/signup
+Disallow: /list-property/register
+Disallow: /register
 
 # Allow property listing pages
 Allow: /properties

@@ -143,7 +143,7 @@ export default function HeroSlideshow() {
   };
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
+    <section className="relative min-h-[calc(100svh-1.5rem)] sm:min-h-[calc(100svh-2rem)] flex items-end sm:items-center overflow-hidden mx-3 sm:mx-4 mt-3 sm:mt-4 rounded-[var(--radius-panel)]">
       {/* Background Slideshow */}
       <div className="absolute inset-0 w-full h-full">
         {HERO_IMAGES.map((image, index) => {
@@ -188,40 +188,35 @@ export default function HeroSlideshow() {
             position: 'absolute',
             inset: 0,
             zIndex: 5,
-            background: 'linear-gradient(to right, rgba(0,0,0,0.7), rgba(0,0,0,0.5), rgba(0,0,0,0.3))',
+            background: 'linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.15) 55%, rgba(0,0,0,0.3))',
           }}
         />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-32 pb-24">
         <div className="max-w-3xl">
           {/* Badge */}
           <div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 hero-fade-in backdrop-blur-md"
-            style={{
-              backgroundColor: 'rgba(232, 238, 244, 0.9)',
-              color: '#2C4563',
-              animationDelay: '0s',
-            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 hero-fade-in backdrop-blur-md bg-white/15 border border-white/30 text-white"
+            style={{ animationDelay: '0s' }}
           >
-            <span className="text-sm font-semibold uppercase tracking-wide">
-              🇺🇸 Built for American & Canadian Homeseekers
+            <span className="text-xs font-normal uppercase tracking-[0.2em]">
+              Built for American &amp; Canadian homeseekers
             </span>
           </div>
 
           {/* Headline */}
           <h1
-            className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 hero-fade-in text-white drop-shadow-2xl"
+            className="text-4xl sm:text-5xl lg:text-6xl font-light mb-6 hero-fade-in text-white"
             style={{ animationDelay: '0.1s' }}
           >
-            Find Your Dream Home in{' '}
-            <span style={{ color: '#C85A3E' }}>Mexico</span>
+            Find Your Dream Home in Mexico
           </h1>
 
           {/* Subtitle */}
           <p
-            className="text-lg sm:text-xl text-white/90 mb-10 max-w-2xl hero-fade-in drop-shadow-lg"
+            className="text-lg sm:text-xl font-light text-white/90 mb-10 max-w-2xl hero-fade-in"
             style={{ animationDelay: '0.2s' }}
           >
             The trusted platform connecting American and Canadian Homeseekers with verified
@@ -231,7 +226,7 @@ export default function HeroSlideshow() {
 
           {/* Search Box */}
           <div
-            className="bg-white rounded-2xl p-2 shadow-2xl hero-fade-in backdrop-blur-sm"
+            className="bg-white rounded-[var(--radius-card)] p-2 hero-fade-in"
             style={{ animationDelay: '0.3s' }}
           >
             <SearchAutocomplete
@@ -245,21 +240,21 @@ export default function HeroSlideshow() {
             className="mt-8 flex flex-wrap gap-6 hero-fade-in"
             style={{ animationDelay: '0.4s' }}
           >
-            <div className="flex items-center gap-2 bg-black/30 px-4 py-2 rounded-full backdrop-blur-md">
-              <Home className="w-5 h-5" style={{ color: '#C85A3E' }} />
-              <span className="text-sm font-semibold text-white">
+            <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
+              <Home className="w-5 h-5 text-white" />
+              <span className="text-sm font-normal text-white">
                 1,000+ Curated Listings
               </span>
             </div>
-            <div className="flex items-center gap-2 bg-black/30 px-4 py-2 rounded-full backdrop-blur-md">
-              <Shield className="w-5 h-5" style={{ color: '#C85A3E' }} />
-              <span className="text-sm font-semibold text-white">
+            <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
+              <Shield className="w-5 h-5 text-white" />
+              <span className="text-sm font-normal text-white">
                 100% Verified Agents
               </span>
             </div>
-            <div className="flex items-center gap-2 bg-black/30 px-4 py-2 rounded-full backdrop-blur-md">
-              <MapPin className="w-5 h-5" style={{ color: '#C85A3E' }} />
-              <span className="text-sm font-semibold text-white">
+            <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
+              <MapPin className="w-5 h-5 text-white" />
+              <span className="text-sm font-normal text-white">
                 12+ Prime Regions
               </span>
             </div>
@@ -272,19 +267,15 @@ export default function HeroSlideshow() {
           >
             <a
               href="/list-property"
-              className="quicklist-btn inline-flex items-center gap-3 px-6 py-3 rounded-full font-semibold text-white text-sm transition-all hover:brightness-110 hover:scale-105"
-              style={{ backgroundColor: '#C85A3E' }}
+              className="inline-flex items-center px-7 py-3.5 rounded-full text-xs font-normal uppercase tracking-[0.18em] text-white bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] transition-colors"
             >
-              <span className="w-2 h-2 bg-white rounded-full opacity-90 flex-shrink-0" />
-              List Your Property in Seconds! — Quicklist
+              List your property — Quicklist
             </a>
             <a
               href="/rentals"
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-full font-semibold text-white text-sm transition-all hover:brightness-110 hover:scale-105"
-              style={{ backgroundColor: '#1C4A2E' }}
+              className="inline-flex items-center px-7 py-3.5 rounded-full text-xs font-normal uppercase tracking-[0.18em] text-white border border-white/80 hover:bg-white hover:text-[var(--brand-ink)] transition-colors"
             >
-              <span className="w-2 h-2 bg-white rounded-full opacity-90 flex-shrink-0" />
-              Browse our new Rentals Section
+              Browse rentals
             </a>
           </div>
         </div>
@@ -306,15 +297,6 @@ export default function HeroSlideshow() {
         ))}
       </div>
 
-      {/* Curved bottom */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-24"
-        style={{
-          clipPath: 'ellipse(75% 100% at 50% 100%)',
-          backgroundColor: '#F5F1E8',
-        }}
-      />
-
       <style jsx global>{`
         @keyframes heroFadeInUp {
           from {
@@ -328,21 +310,6 @@ export default function HeroSlideshow() {
         }
         .hero-fade-in {
           animation: heroFadeInUp 0.8s ease-out forwards;
-          opacity: 0;
-        }
-        @keyframes pulse-ring {
-          0% {
-            box-shadow: 0 0 0 0 rgba(200, 90, 62, 0.7);
-          }
-          70% {
-            box-shadow: 0 0 0 14px rgba(200, 90, 62, 0);
-          }
-          100% {
-            box-shadow: 0 0 0 0 rgba(200, 90, 62, 0);
-          }
-        }
-        .quicklist-btn {
-          animation: heroFadeInUp 0.8s ease-out 0.5s forwards, pulse-ring 2s ease-out 1.5s infinite;
           opacity: 0;
         }
       `}</style>

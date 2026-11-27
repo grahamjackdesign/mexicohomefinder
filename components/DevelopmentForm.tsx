@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, X, Upload } from 'lucide-react';
+import { adminFetch } from '@/lib/admin-fetch';
 
 interface DevelopmentFormProps {
   development?: any; // Existing development data for editing
@@ -65,7 +66,7 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
       
       const method = mode === 'create' ? 'POST' : 'PUT';
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),

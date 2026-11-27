@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
+import { esc } from '@/lib/escape-html';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -106,17 +107,17 @@ export async function POST(req: NextRequest) {
     await resend.emails.send({
       from: 'Mexico Home Finder <hello@mexicohomefinder.com>',
       to: 'jack@brokerlink.mx',
-      subject: `New Quicklist Submission: ${title}`,
+      subject: `New Quicklist Submission: ${String(title).replace(/[\r\n]+/g, " ")}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #2C4563;">New Property Submission</h2>
           <p>A new property has been submitted via Quicklist and is awaiting your approval.</p>
 
           <table style="width: 100%; border-collapse: collapse; margin: 24px 0;">
-            <tr><td style="padding: 8px 0; color: #666; width: 140px;">Title</td><td style="padding: 8px 0; font-weight: bold;">${title}</td></tr>
-            <tr><td style="padding: 8px 0; color: #666;">Type</td><td style="padding: 8px 0;">${listing_type} · ${property_category}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666; width: 140px;">Title</td><td style="padding: 8px 0; font-weight: bold;">${esc(title)}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666;">Type</td><td style="padding: 8px 0;">${esc(listing_type)} · ${esc(property_category)}</td></tr>
             <tr><td style="padding: 8px 0; color: #666;">Price</td><td style="padding: 8px 0;">${currency === 'MXN' ? 'MX$' : '$'}${price.toLocaleString()} ${currency}</td></tr>
-            <tr><td style="padding: 8px 0; color: #666;">Location</td><td style="padding: 8px 0;">${location || 'Not specified'}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666;">Location</td><td style="padding: 8px 0;">${esc(location || 'Not specified')}</td></tr>
             <tr><td style="padding: 8px 0; color: #666;">Bedrooms</td><td style="padding: 8px 0;">${bedrooms ?? '—'}</td></tr>
             <tr><td style="padding: 8px 0; color: #666;">Bathrooms</td><td style="padding: 8px 0;">${bathrooms ?? '—'}</td></tr>
             <tr><td style="padding: 8px 0; color: #666;">Size</td><td style="padding: 8px 0;">${sqft ? `${sqft} m²` : '—'}</td></tr>
@@ -125,12 +126,12 @@ export async function POST(req: NextRequest) {
 
           <h3 style="color: #2C4563;">Contact Details</h3>
           <table style="width: 100%; border-collapse: collapse; margin: 12px 0 24px;">
-            <tr><td style="padding: 8px 0; color: #666; width: 140px;">Name</td><td style="padding: 8px 0;">${contact_name}</td></tr>
-            <tr><td style="padding: 8px 0; color: #666;">WhatsApp</td><td style="padding: 8px 0;">${contact_phone}</td></tr>
-            <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;">${contact_email || '—'}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666; width: 140px;">Name</td><td style="padding: 8px 0;">${esc(contact_name)}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666;">WhatsApp</td><td style="padding: 8px 0;">${esc(contact_phone)}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;">${esc(contact_email || '—')}</td></tr>
           </table>
 
-          ${description ? `<h3 style="color: #2C4563;">Description</h3><p style="color: #444;">${description}</p>` : ''}
+          ${description ? `<h3 style="color: #2C4563;">Description</h3><p style="color: #444;">${esc(description)}</p>` : ''}
 
           <a href="${siteUrl}/admin/quicklist" style="display: inline-block; margin-top: 24px; padding: 12px 24px; background-color: #C85A3E; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">
             Review in Admin →

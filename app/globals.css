@@ -1,12 +1,37 @@
 @import 'tailwindcss';
 
+/*
+ * Brand tokens. This is the ONE place to change the site's colours.
+ * Neutral placeholder palette: swap these values once the final scheme is chosen.
+ */
+:root {
+  --brand-bg: #f7f5f1;          /* page / section background */
+  --brand-wash: #efece6;        /* soft panels, chips, hover fills */
+  --brand-surface: #ffffff;     /* cards */
+  --brand-ink: #2b2a28;         /* text, headings */
+  --brand-muted: #6e6a63;       /* secondary text */
+  --brand-line: #e2ded6;        /* borders */
+  --brand-accent: #3a3835;      /* primary buttons */
+  --brand-accent-hover: #1f1e1c;
+  --brand-accent-2: #5c5750;    /* secondary buttons */
+  --brand-header-solid: rgba(247, 245, 241, 0.97);
+  --radius-panel: 28px;
+  --radius-card: 20px;
+}
+
 @theme {
-  --color-primary: #000f37;
-  --color-primary-light: #001a4d;
-  --color-primary-dark: #000a26;
-  --color-secondary: #0099cc;
-  --color-secondary-light: #00b8f0;
-  --color-secondary-dark: #007aa3;
+  --color-primary: #2b2a28;
+  --color-primary-light: #3a3835;
+  --color-primary-dark: #1f1e1c;
+  --color-secondary: #5c5750;
+  --color-secondary-light: #77716a;
+  --color-secondary-dark: #3a3835;
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-wash: var(--brand-wash);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-line: var(--brand-line);
+  --color-brand-accent: var(--brand-accent);
 }
 
 @layer base {
@@ -15,13 +40,17 @@
   }
 
   body {
-    font-family: 'DM Sans', system-ui, sans-serif;
+    font-family: 'Jost', system-ui, sans-serif;
+    background: var(--brand-bg);
+    color: var(--brand-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Jost', system-ui, sans-serif;
+    font-weight: 300;
+    letter-spacing: -0.01em;
   }
 }
 
