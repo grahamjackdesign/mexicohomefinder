@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
+import Link from 'next/link';
 import { Property } from '@/lib/supabase';
 import PropertyCard from '@/components/PropertyCard';
 import PropertyMap from '@/components/PropertyMap';
 import {
   SlidersHorizontal,
-  ChevronDown,
-  ChevronUp,
   MapIcon,
   List,
   ChevronLeft,
@@ -130,7 +129,6 @@ export default function PropertiesClient({
   const [properties] = useState<Property[]>(initialProperties);
   const [hoveredProperty, setHoveredProperty] = useState<Property | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [viewMode, setViewMode] = useState<'split' | 'list' | 'map'>('split');
 
   // Currency display preference (default USD)
@@ -141,7 +139,7 @@ export default function PropertiesClient({
   // Filter state
   const [selectedState, setSelectedState] = useState(searchParams.state || '');
   const [selectedMunicipality, setSelectedMunicipality] = useState(searchParams.municipality || '');
-  const [listingType, setListingType] = useState(searchParams.listingType || '');
+  const [listingType, setListingType] = useState(searchParams.listingType || 'sale');
   const [propertyType, setPropertyType] = useState(searchParams.type || '');
   const [priceRange, setPriceRange] = useState(() => {
     if (searchParams.minPrice && searchParams.maxPrice) {
@@ -170,10 +168,9 @@ export default function PropertiesClient({
   const propertiesWithCoords = useMemo(() => {
     let mapProps = allMapProperties || properties;
 
-    // Listing type (sale/rent)
-    if (searchParams.listingType) {
-      mapProps = mapProps.filter((p: any) => p.listing_type === searchParams.listingType);
-    }
+    // Listing type: this is the Browse Sales page, so default to sales
+    const wantedListing = searchParams.listingType || 'sale';
+    mapProps = mapProps.filter((p: any) => p.listing_type === wantedListing);
 
     // Property type
     if (searchParams.type) {
@@ -420,7 +417,7 @@ export default function PropertiesClient({
   const clearFilters = useCallback(() => {
     setSelectedState('');
     setSelectedMunicipality('');
-    setListingType('rent');
+    setListingType('sale');
     setPropertyType('');
     setPriceRange('');
     setBeds('');
@@ -434,7 +431,6 @@ export default function PropertiesClient({
   const activeFilterCount = [
     selectedState,
     selectedMunicipality,
-    listingType,
     propertyType,
     priceRange,
     beds,
@@ -452,354 +448,193 @@ export default function PropertiesClient({
     window.location.href = `/properties?${params.toString()}`;
   };
 
+  const selectCls =
+    'h-11 w-full rounded-full border border-[var(--brand-line)] bg-[var(--brand-bg)] px-4 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-ink)] disabled:opacity-50';
+  const isRent = listingType === 'rent';
+  const verb = isRent ? 'for Rent' : 'for Sale';
+  const title = selectedMunicipality
+    ? `Homes ${verb} in ${selectedMunicipality}`
+    : selectedState
+    ? `Homes ${verb} in ${selectedState}`
+    : `Homes ${verb} in Mexico`;
+  const segBase = 'px-5 h-9 inline-flex items-center rounded-full text-sm transition-colors';
+  const segOn = 'bg-[var(--brand-ink)] text-white';
+  const segOff = 'text-[var(--brand-muted)] hover:text-[var(--brand-ink)]';
+  const chip = (on: boolean) =>
+    `inline-flex items-center gap-2 h-10 px-4 rounded-full border text-sm transition-colors ${
+      on
+        ? 'border-[var(--brand-ink)] bg-[var(--brand-ink)] text-white'
+        : 'border-[var(--brand-line)] bg-[var(--brand-bg)] text-[var(--brand-ink)] hover:border-[var(--brand-ink)]'
+    }`;
+
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      {/* Search Bar & Filters */}
-      <div className="bg-white border-b border-gray-200 px-4 py-3">
-        <div className="max-w-screen-2xl mx-auto">
-          {/* Top Row: Filters */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Currency Toggle */}
-            <div className="relative">
-              <div className="flex items-center bg-gray-100 rounded-lg p-0.5 group">
+    <div className="flex flex-col gap-3 sm:gap-4 mx-3 sm:mx-4 mt-3 sm:mt-4">
+      {/* Filters panel */}
+      <section className="rounded-[var(--radius-panel)] bg-[var(--brand-surface)] p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Sale / Rent switch: makes it obvious which page you are on */}
+          <div className="inline-flex rounded-full bg-[var(--brand-wash)] p-1" role="tablist" aria-label="Listing type">
+            <Link
+              href={`/properties?displayCurrency=${displayCurrency}`}
+              role="tab"
+              aria-selected={!isRent}
+              className={`${segBase} ${!isRent ? segOn : segOff}`}
+            >
+              For Sale
+            </Link>
+            <Link
+              href="/rentals"
+              role="tab"
+              aria-selected={isRent}
+              className={`${segBase} ${isRent ? segOn : segOff}`}
+            >
+              For Rent
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex rounded-full bg-[var(--brand-wash)] p-1"
+              title="Currency conversions are updated daily"
+            >
+              {(['USD', 'MXN'] as const).map((cur) => (
                 <button
-                  onClick={() => handleCurrencyChange('USD')}
-                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                    displayCurrency === 'USD'
-                      ? 'bg-white text-secondary shadow-sm'
-                      : 'text-gray-500 hover:text-gray-700'
+                  key={cur}
+                  onClick={() => handleCurrencyChange(cur)}
+                  className={`px-4 h-9 rounded-full text-sm transition-colors ${
+                    displayCurrency === cur ? segOn : segOff
                   }`}
                 >
-                  USD
+                  {cur}
                 </button>
-                <button
-                  onClick={() => handleCurrencyChange('MXN')}
-                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                    displayCurrency === 'MXN'
-                      ? 'bg-white text-secondary shadow-sm'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  MXN
-                </button>
-              </div>
-              {/* Tooltip */}
-              <span className="invisible group-hover:visible absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-gray-900 text-white text-xs rounded whitespace-nowrap">
-                Currency conversions are updated daily
-              </span>
+              ))}
             </div>
-
-            {/* State Dropdown */}
-            <select
-              value={selectedState}
-              onChange={(e) => handleStateChange(e.target.value)}
-              className="py-2 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 bg-white min-w-[140px]"
-            >
-              <option value="">All States</option>
-              {availableStates.map((state) => (
-                <option key={state} value={state}>
-                  {state}
-                </option>
-              ))}
-            </select>
-
-            {/* Municipality Dropdown */}
-            <select
-              value={selectedMunicipality}
-              onChange={(e) => handleMunicipalityChange(e.target.value)}
-              className="py-2 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 bg-white min-w-[160px]"
-              disabled={filteredMunicipalities.length === 0}
-            >
-              <option value="">All Municipalities</option>
-              {filteredMunicipalities.map((m) => (
-                <option key={`${m.state}-${m.municipality}`} value={m.municipality}>
-                  {m.municipality}
-                </option>
-              ))}
-            </select>
-
-            {/* Listing Type */}
-            <select
-              value={listingType}
-              onChange={(e) => handleListingTypeChange(e.target.value)}
-              className="py-2 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 bg-white min-w-[180px]"
-            >
-              {LISTING_TYPES.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Price */}
-            <select
-              value={priceRange}
-              onChange={(e) => handlePriceChange(e.target.value)}
-              className="py-2 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 bg-white"
-            >
-              {priceRanges.map((range) => (
-                <option key={range.value} value={range.value}>
-                  {range.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Beds - Desktop */}
-            <select
-              value={beds}
-              onChange={(e) => handleBedsChange(e.target.value)}
-              className="hidden md:block py-2 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 bg-white"
-            >
-              {BEDS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Baths - Desktop */}
-            <select
-              value={baths}
-              onChange={(e) => handleBathsChange(e.target.value)}
-              className="hidden md:block py-2 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 bg-white"
-            >
-              {BATHS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Property Type - Desktop */}
-            <select
-              value={propertyType}
-              onChange={(e) => handlePropertyTypeChange(e.target.value)}
-              className="hidden lg:block py-2 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 bg-white"
-            >
-              {PROPERTY_TYPES.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
-              ))}
-            </select>
-
-            {/* More Filters Button */}
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 py-2 px-3 border rounded-lg text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-2 h-11 px-5 rounded-full border text-sm transition-colors ${
                 showFilters || activeFilterCount > 0
-                  ? 'border-secondary bg-secondary/5 text-secondary'
-                  : 'border-gray-300 hover:bg-gray-50'
+                  ? 'border-[var(--brand-ink)] bg-[var(--brand-wash)]'
+                  : 'border-[var(--brand-line)] hover:border-[var(--brand-ink)]'
               }`}
+              aria-expanded={showFilters}
             >
               <SlidersHorizontal className="w-4 h-4" />
-              <span className="hidden sm:inline">More</span>
+              <span>More</span>
               {activeFilterCount > 0 && (
-                <span className="bg-secondary text-white text-xs px-1.5 py-0.5 rounded-full">
+                <span className="bg-[var(--brand-ink)] text-white text-xs px-2 py-0.5 rounded-full">
                   {activeFilterCount}
                 </span>
               )}
             </button>
-
-            {/* Clear Filters */}
             {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="text-sm text-gray-500 hover:text-gray-700 underline"
-              >
+              <button onClick={clearFilters} className="text-sm text-[var(--brand-muted)] underline px-2">
                 Clear
               </button>
             )}
           </div>
-
-          {/* Expanded Filters Panel */}
-          {showFilters && (
-            <div className="mt-4 pt-4 border-t border-gray-200">
-              {/* Mobile-only filters */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:hidden">
-                {/* Property Type (Mobile/Tablet) */}
-                <div className="lg:hidden">
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
-                    Property Type
-                  </label>
-                  <select
-                    value={propertyType}
-                    onChange={(e) => handlePropertyTypeChange(e.target.value)}
-                    className="w-full py-2 px-3 border border-gray-300 rounded-lg text-sm"
-                  >
-                    {PROPERTY_TYPES.map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {type.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Beds (Mobile) */}
-                <div className="md:hidden">
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
-                    Bedrooms
-                  </label>
-                  <select
-                    value={beds}
-                    onChange={(e) => handleBedsChange(e.target.value)}
-                    className="w-full py-2 px-3 border border-gray-300 rounded-lg text-sm"
-                  >
-                    {BEDS_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Bathrooms (Mobile) */}
-                <div className="md:hidden">
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
-                    Bathrooms
-                  </label>
-                  <select
-                    value={baths}
-                    onChange={(e) => handleBathsChange(e.target.value)}
-                    className="w-full py-2 px-3 border border-gray-300 rounded-lg text-sm"
-                  >
-                    {BATHS_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Amenities Toggle */}
-              <button
-                onClick={() => setShowMoreFilters(!showMoreFilters)}
-                className="mt-4 flex items-center gap-2 text-sm text-secondary font-medium hover:text-secondary-dark"
-              >
-                {showMoreFilters ? (
-                  <ChevronUp className="w-4 h-4" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" />
-                )}
-                Amenities & Features
-              </button>
-
-              {/* Amenities Grid */}
-              {showMoreFilters && (
-                <div className="mt-3 p-4 bg-gray-50 rounded-lg">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    {/* Pool */}
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={hasPool}
-                        onChange={(e) => setHasPool(e.target.checked)}
-                        className="w-4 h-4 rounded border-gray-300 text-secondary focus:ring-secondary"
-                      />
-                      <Waves className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-700">Pool</span>
-                    </label>
-
-                    {/* AC */}
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={hasAC}
-                        onChange={(e) => setHasAC(e.target.checked)}
-                        className="w-4 h-4 rounded border-gray-300 text-secondary focus:ring-secondary"
-                      />
-                      <Wind className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-700">A/C</span>
-                    </label>
-
-                    {/* Pets Allowed */}
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={petsAllowed}
-                        onChange={(e) => setPetsAllowed(e.target.checked)}
-                        className="w-4 h-4 rounded border-gray-300 text-secondary focus:ring-secondary"
-                      />
-                      <PawPrint className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-700">Pets OK</span>
-                    </label>
-                  </div>
-                </div>
-              )}
-
-              {/* Apply Button */}
-              <div className="mt-4 flex justify-end">
-                <button
-                  onClick={applyFilters}
-                  className="py-2 px-6 bg-secondary text-white rounded-lg text-sm font-medium hover:bg-secondary-dark transition-colors"
-                >
-                  Apply Filters
-                </button>
-              </div>
-            </div>
-          )}
         </div>
-      </div>
 
-      {/* Results Header */}
-      <div className="bg-gray-50 border-b border-gray-200 px-4 py-2">
-        <div className="max-w-screen-2xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-lg font-semibold text-primary">
-              {selectedMunicipality
-                ? `Homes in ${selectedMunicipality}`
-                : selectedState
-                ? `Homes in ${selectedState}`
-                : listingType === 'rent'
-                ? 'Homes for rent in Mexico'
-                : listingType === 'sale'
-                ? 'Homes for sale in Mexico'
-                : 'Homes in Mexico'}
-            </h1>
-            <p className="text-sm text-gray-500">
-              {total.toLocaleString()} properties available
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            {/* View Mode Toggle (Desktop) */}
-            <div className="hidden md:flex items-center gap-1 bg-white border border-gray-300 rounded-lg p-1">
-              <button
-                onClick={() => setViewMode('split')}
-                className={`p-1.5 rounded ${
-                  viewMode === 'split' ? 'bg-secondary text-white' : 'text-gray-500 hover:bg-gray-100'
-                }`}
-                title="Split view"
-              >
-                <div className="w-4 h-4 flex gap-0.5">
-                  <div className="w-1.5 h-full bg-current rounded-sm" />
-                  <div className="flex-1 bg-current rounded-sm" />
-                </div>
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <select aria-label="State" value={selectedState} onChange={(e) => handleStateChange(e.target.value)} className={selectCls}>
+            <option value="">All States</option>
+            {availableStates.map((state) => (
+              <option key={state} value={state}>{state}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Municipality"
+            value={selectedMunicipality}
+            onChange={(e) => handleMunicipalityChange(e.target.value)}
+            className={selectCls}
+            disabled={filteredMunicipalities.length === 0}
+          >
+            <option value="">All Municipalities</option>
+            {filteredMunicipalities.map((m) => (
+              <option key={`${m.state}-${m.municipality}`} value={m.municipality}>{m.municipality}</option>
+            ))}
+          </select>
+          <select aria-label="Price" value={priceRange} onChange={(e) => handlePriceChange(e.target.value)} className={selectCls}>
+            {priceRanges.map((range) => (
+              <option key={range.value} value={range.value}>{range.label}</option>
+            ))}
+          </select>
+          <select aria-label="Bedrooms" value={beds} onChange={(e) => handleBedsChange(e.target.value)} className={selectCls}>
+            {BEDS_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+          <select aria-label="Bathrooms" value={baths} onChange={(e) => handleBathsChange(e.target.value)} className={selectCls}>
+            {BATHS_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+          <select aria-label="Property type" value={propertyType} onChange={(e) => handlePropertyTypeChange(e.target.value)} className={selectCls}>
+            {PROPERTY_TYPES.map((type) => (
+              <option key={type.value} value={type.value}>{type.label}</option>
+            ))}
+          </select>
+        </div>
+
+        {showFilters && (
+          <div className="mt-4 pt-4 border-t border-[var(--brand-line)] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              <button type="button" aria-pressed={hasPool} onClick={() => setHasPool(!hasPool)} className={chip(hasPool)}>
+                <Waves className="w-4 h-4" /> Pool
               </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded ${
-                  viewMode === 'list' ? 'bg-secondary text-white' : 'text-gray-500 hover:bg-gray-100'
-                }`}
-                title="List view"
-              >
-                <List className="w-4 h-4" />
+              <button type="button" aria-pressed={hasAC} onClick={() => setHasAC(!hasAC)} className={chip(hasAC)}>
+                <Wind className="w-4 h-4" /> A/C
               </button>
-              <button
-                onClick={() => setViewMode('map')}
-                className={`p-1.5 rounded ${
-                  viewMode === 'map' ? 'bg-secondary text-white' : 'text-gray-500 hover:bg-gray-100'
-                }`}
-                title="Map view"
-              >
-                <MapIcon className="w-4 h-4" />
+              <button type="button" aria-pressed={petsAllowed} onClick={() => setPetsAllowed(!petsAllowed)} className={chip(petsAllowed)}>
+                <PawPrint className="w-4 h-4" /> Pets OK
               </button>
             </div>
+            <button
+              onClick={applyFilters}
+              className="h-11 px-8 rounded-full bg-[var(--brand-accent)] text-white text-xs uppercase tracking-[0.18em] hover:bg-[var(--brand-accent-hover)] transition-colors"
+            >
+              Apply filters
+            </button>
+          </div>
+        )}
+      </section>
 
-            {/* Sort */}
-            <div className="flex items-center gap-2 text-sm text-gray-500">
+      {/* Results panel */}
+      <section
+        className="rounded-[var(--radius-panel)] bg-[var(--brand-surface)] overflow-hidden flex flex-col mb-3 sm:mb-4"
+        style={{ height: 'max(36rem, calc(100svh - 7rem))' }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-3 px-5 sm:px-8 pt-6 pb-4 border-b border-[var(--brand-line)]">
+          <div>
+            <p className="text-xs uppercase tracking-[0.2em] text-[var(--brand-muted)] mb-1">
+              {isRent ? 'Browse Rentals' : 'Browse Sales'}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-light">{title}</h1>
+            <p className="text-sm text-[var(--brand-muted)] mt-1">{total.toLocaleString()} properties available</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="hidden md:inline-flex rounded-full bg-[var(--brand-wash)] p-1" role="group" aria-label="View">
+              {([
+                ['split', 'Split view', <div key="s" className="w-4 h-4 flex gap-0.5"><div className="w-1.5 h-full bg-current rounded-sm" /><div className="flex-1 bg-current rounded-sm" /></div>],
+                ['list', 'List view', <List key="l" className="w-4 h-4" />],
+                ['map', 'Map view', <MapIcon key="m" className="w-4 h-4" />],
+              ] as const).map(([mode, label, icon]) => (
+                <button
+                  key={mode}
+                  onClick={() => setViewMode(mode)}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={viewMode === mode}
+                  className={`w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors ${
+                    viewMode === mode ? segOn : segOff
+                  }`}
+                >
+                  {icon}
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 text-sm text-[var(--brand-muted)]">
               <span className="hidden sm:inline">Sort:</span>
-              <select 
+              <select
                 value={sortBy}
                 onChange={(e) => {
                   setSortBy(e.target.value);
@@ -809,43 +644,40 @@ export default function PropertiesClient({
                   }
                   router.push(`/properties?${params.toString()}`);
                 }}
-                className="border-none bg-transparent focus:outline-none font-medium text-gray-700 cursor-pointer text-sm"
+                className="h-10 rounded-full border border-[var(--brand-line)] bg-[var(--brand-bg)] px-4 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-ink)] cursor-pointer"
               >
                 <option value="featured">Featured</option>
                 <option value="newest">Newest</option>
                 <option value="price-asc">Price ↑</option>
                 <option value="price-desc">Price ↓</option>
               </select>
-            </div>
+            </label>
           </div>
         </div>
-      </div>
 
-      {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Property List */}
-        <div
-          className={`${
-            viewMode === 'map'
-              ? 'hidden'
-              : viewMode === 'list'
-              ? 'w-full'
-              : 'w-full lg:w-1/2 xl:w-[45%]'
-          } overflow-y-auto`}
-        >
-          <div className="p-4">
+        <div className="flex-1 flex overflow-hidden min-h-0">
+          {/* Property list */}
+          <div
+            className={`${
+              viewMode === 'map'
+                ? 'hidden'
+                : viewMode === 'list'
+                ? 'w-full'
+                : 'w-full lg:w-1/2 xl:w-[45%]'
+            } overflow-y-auto`}
+          >
+            <div className="p-4 sm:p-6">
             {sortedProperties.length === 0 ? (
               <div className="text-center py-16">
-                <div className="text-6xl mb-4">🏠</div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-2">
+                                <h2 className="text-2xl font-light mb-2">
                   No properties found
                 </h2>
-                <p className="text-gray-500 mb-6">
+                <p className="text-[var(--brand-muted)] mb-6">
                   Try adjusting your search or filters
                 </p>
                 <button
                   onClick={clearFilters}
-                  className="px-6 py-2 bg-secondary text-white rounded-lg hover:bg-secondary-dark transition-colors"
+                  className="px-8 h-11 rounded-full bg-[var(--brand-accent)] text-white text-xs uppercase tracking-[0.18em] hover:bg-[var(--brand-accent-hover)] transition-colors"
                 >
                   Clear filters
                 </button>
@@ -875,7 +707,7 @@ export default function PropertiesClient({
                     <button
                       onClick={() => goToPage(currentPage - 1)}
                       disabled={currentPage === 1}
-                      className="p-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-full border border-[var(--brand-line)] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[var(--brand-ink)]"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
@@ -896,10 +728,10 @@ export default function PropertiesClient({
                         <button
                           key={page}
                           onClick={() => goToPage(page)}
-                          className={`w-10 h-10 rounded-lg font-medium ${
+                          className={`w-10 h-10 rounded-full text-sm ${
                             currentPage === page
-                              ? 'bg-secondary text-white'
-                              : 'border border-gray-300 hover:bg-gray-50'
+                              ? 'bg-[var(--brand-ink)] text-white'
+                              : 'border border-[var(--brand-line)] hover:border-[var(--brand-ink)]'
                           }`}
                         >
                           {page}
@@ -910,7 +742,7 @@ export default function PropertiesClient({
                     <button
                       onClick={() => goToPage(currentPage + 1)}
                       disabled={currentPage === totalPages}
-                      className="p-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-full border border-[var(--brand-line)] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[var(--brand-ink)]"
                     >
                       <ChevronRight className="w-5 h-5" />
                     </button>
@@ -921,22 +753,23 @@ export default function PropertiesClient({
           </div>
         </div>
 
-        {/* Map */}
-        {viewMode !== 'list' && (
-          <div
-            className={`${
-              viewMode === 'map'
-                ? 'w-full'
-                : 'hidden lg:block lg:w-1/2 xl:w-[55%]'
-            } relative bg-gray-100`}
-          >
-            <PropertyMap
-              properties={propertiesWithCoords}
-              hoveredProperty={hoveredProperty}
-            />
-          </div>
-        )}
-      </div>
+          {/* Map */}
+          {viewMode !== 'list' && (
+            <div
+              className={`${
+                viewMode === 'map' ? 'w-full' : 'hidden lg:block lg:w-1/2 xl:w-[55%]'
+              } relative p-3 sm:p-4 sm:pl-0`}
+            >
+              <div className="relative h-full rounded-[var(--radius-card)] overflow-hidden bg-[var(--brand-wash)]">
+                <PropertyMap
+                  properties={propertiesWithCoords}
+                  hoveredProperty={hoveredProperty}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

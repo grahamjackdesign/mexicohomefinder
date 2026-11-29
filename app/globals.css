@@ -106,3 +106,50 @@
 .animate-delay-300 {
   animation-delay: 0.3s;
 }
+
+/* AI search: neon animated border (used by components/AiSearchPanel) */
+@property --ai-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ai-spin {
+  to { --ai-angle: 360deg; }
+}
+
+.ai-neon,
+.ai-neon::after {
+  background: conic-gradient(from var(--ai-angle), #ff3df0, #7c5cff, #1fb6ff, #27f5b0, #ffd23d, #ff3df0);
+  animation: ai-spin 5s linear infinite;
+}
+
+.ai-neon {
+  position: relative;
+  isolation: isolate;
+  padding: 2px;
+  border-radius: 9999px;
+}
+
+/* Soft glow behind the border */
+.ai-neon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  filter: blur(14px);
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.ai-neon:focus-within::after {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-neon,
+  .ai-neon::after {
+    animation: none;
+  }
+}

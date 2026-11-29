@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { Sparkles, ArrowRight, Loader2 } from 'lucide-react';
 
 // Hidden until NEXT_PUBLIC_AI_SEARCH_ENABLED=true (and ANTHROPIC_API_KEY is set on the server).
-const ENABLED = process.env.NEXT_PUBLIC_AI_SEARCH_ENABLED === 'true';
+// The compact variant (used on the Browse Sales page) is also shown in local development so the design can be reviewed.
+const FLAG_ON = process.env.NEXT_PUBLIC_AI_SEARCH_ENABLED === 'true';
+const IS_DEV = process.env.NODE_ENV !== 'production';
 
 const EXAMPLES = [
   'A colonial home in San Miguel de Allende with a courtyard and rooftop terrace',
@@ -13,13 +15,14 @@ const EXAMPLES = [
   'Two-bedroom condo in Playa del Carmen under $400,000',
 ];
 
-export default function AiSearchPanel() {
+export default function AiSearchPanel({ variant = 'section' }: { variant?: 'section' | 'compact' }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const compact = variant === 'compact';
 
-  if (!ENABLED) return null;
+  if (!(FLAG_ON || (compact && IS_DEV))) return null;
 
   const submit = async (text: string) => {
     const q = text.trim();
@@ -42,54 +45,77 @@ export default function AiSearchPanel() {
   };
 
   return (
-    <section className="mx-3 sm:mx-4 mt-3 sm:mt-4 rounded-[var(--radius-panel)] bg-[var(--brand-surface)] px-5 py-14 sm:px-10 sm:py-20">
+    <section
+      className={`mx-3 sm:mx-4 rounded-[var(--radius-panel)] bg-[var(--brand-surface)] px-5 sm:px-10 ${
+        compact ? 'py-7 sm:py-9 mb-3 sm:mb-4' : 'mt-3 sm:mt-4 py-14 sm:py-20'
+      }`}
+    >
       <div className="max-w-3xl mx-auto text-center">
-        <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[var(--brand-muted)] mb-4">
+        <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[var(--brand-muted)] mb-3">
           <Sparkles className="w-4 h-4" /> AI-assisted search
         </p>
-        <h2 className="text-3xl sm:text-5xl font-light mb-8 text-[var(--brand-ink)]">Describe your dream home</h2>
+        <h2 className={`font-light text-[var(--brand-ink)] ${compact ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl'}`}>
+          Describe your dream home
+        </h2>
+        <p className={`text-[var(--brand-muted)] leading-relaxed max-w-2xl mx-auto ${compact ? 'mt-2 mb-6 text-base' : 'mt-4 mb-8 text-lg'}`}>
+          Tell us in your own words: the style you love, your budget, how close to the Jardín. We will shortlist homes
+          that fit.
+        </p>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
             submit(query);
           }}
-          className="flex flex-col sm:flex-row gap-3"
         >
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            maxLength={300}
-            placeholder="Describe the home you are looking for"
-            className="flex-1 rounded-full border border-[var(--brand-line)] bg-[var(--brand-bg)] px-6 py-4 text-base outline-none focus:border-[var(--brand-ink)]"
-          />
-          <button
-            type="submit"
-            disabled={loading || !query.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--brand-accent)] px-8 py-4 text-xs uppercase tracking-[0.18em] text-white hover:bg-[var(--brand-accent-hover)] disabled:opacity-50 transition-colors"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Search <ArrowRight className="w-4 h-4" /></>}
-          </button>
+          <div className="ai-neon">
+            <div className="flex items-center gap-2 rounded-full bg-[var(--brand-surface)] p-1.5 sm:p-2 sm:pl-3">
+              <Sparkles className="hidden sm:block w-5 h-5 ml-2 shrink-0 text-[var(--brand-muted)]" aria-hidden="true" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                maxLength={300}
+                aria-label="Describe the home you are looking for"
+                placeholder="e.g. Colonial home with a courtyard, under $600,000, a short walk to the Jardín"
+                className="flex-1 min-w-0 bg-transparent px-3 sm:px-2 py-3 text-base outline-none placeholder:text-[var(--brand-muted)]/70"
+              />
+              <button
+                type="submit"
+                disabled={loading || !query.trim()}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--brand-accent)] px-5 sm:px-8 h-12 text-xs uppercase tracking-[0.18em] text-white hover:bg-[var(--brand-accent-hover)] disabled:opacity-50 transition-colors"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-label="Searching" />
+                ) : (
+                  <>
+                    <span className="hidden sm:inline">Search</span> <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </form>
 
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          {EXAMPLES.map((ex) => (
-            <button
-              key={ex}
-              type="button"
-              onClick={() => {
-                setQuery(ex);
-                submit(ex);
-              }}
-              className="rounded-full bg-[var(--brand-wash)] px-4 py-2 text-sm text-[var(--brand-ink)] hover:bg-[var(--brand-line)] transition-colors text-left"
-            >
-              {ex}
-            </button>
-          ))}
-        </div>
+        {!compact && (
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {EXAMPLES.map((ex) => (
+              <button
+                key={ex}
+                type="button"
+                onClick={() => {
+                  setQuery(ex);
+                  submit(ex);
+                }}
+                className="rounded-full bg-[var(--brand-wash)] px-4 py-2 text-sm text-[var(--brand-ink)] hover:bg-[var(--brand-line)] transition-colors text-left"
+              >
+                {ex}
+              </button>
+            ))}
+          </div>
+        )}
 
-        {error && <p className="mt-4 text-sm text-red-700">{error}</p>}
-        <p className="mt-6 text-xs text-[var(--brand-muted)]">
+        {error && <p className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
+        <p className="mt-4 text-xs text-[var(--brand-muted)]">
           Suggestions are generated by AI and may contain errors. Please confirm details with the listing agent.
         </p>
       </div>

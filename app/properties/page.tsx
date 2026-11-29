@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { supabaseServer } from '@/lib/supabase';
 import Header from '@/components/Header';
+import AiSearchPanel from '@/components/AiSearchPanel';
 import PropertiesClient from './PropertiesClient';
 
 // Force dynamic rendering - no caching
@@ -94,10 +95,8 @@ async function getProperties(searchParams: SearchParams) {
     query = query.eq('municipality', searchParams.municipality);
   }
 
-  // Listing type (sale/rent)
-  if (searchParams.listingType) {
-    query = query.eq('listing_type', searchParams.listingType);
-  }
+  // Listing type: this is the Browse Sales page, so default to sales
+  query = query.eq('listing_type', searchParams.listingType || 'sale');
 
   // Property type
   if (searchParams.type) {
@@ -199,7 +198,8 @@ export default async function PropertiesPage({
   return (
     <>
       <Header />
-      <main className="pt-16 sm:pt-18 h-screen flex flex-col">
+      <main className="pt-20 sm:pt-24 min-h-screen flex flex-col">
+        <AiSearchPanel variant="compact" />
         <Suspense
           fallback={
             <div className="flex-1 flex items-center justify-center">
