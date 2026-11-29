@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
-import SearchAutocomplete from '@/components/SearchAutocomplete';
+import HeroAiSearch from '@/components/HeroAiSearch';
 import { Home, Shield, MapPin } from 'lucide-react';
 
 const HERO_IMAGES = [
@@ -224,15 +224,9 @@ export default function HeroSlideshow() {
             homes, find your perfect property with expert guidance.
           </p>
 
-          {/* Search Box */}
-          <div
-            className="bg-white rounded-[var(--radius-card)] p-2 hero-fade-in"
-            style={{ animationDelay: '0.3s' }}
-          >
-            <SearchAutocomplete
-              variant="hero"
-              placeholder="Search by city, state, or neighborhood..."
-            />
+          {/* AI Search */}
+          <div className="hero-fade-in" style={{ animationDelay: '0.3s' }}>
+            <HeroAiSearch />
           </div>
 
           {/* Quick Stats */}

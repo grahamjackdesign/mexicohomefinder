@@ -8,7 +8,6 @@ import Footer from '@/components/Footer';
 import HeroSlideshow from '@/components/HeroSlideshow';
 import PropertyCard from '@/components/PropertyCard';
 import ContactForm from '@/components/ContactForm';
-import AiSearchPanel from '@/components/AiSearchPanel';
 import { supabaseServer } from '@/lib/supabase';
 import { client, urlFor } from '@/lib/sanity';
 import { MapPin, Shield, Users, TrendingUp, Star, Home, ArrowRight, Clock } from 'lucide-react';
@@ -110,9 +109,6 @@ export default async function HomePage() {
 
       {/* Hero Section - Slideshow with Ken Burns Effect */}
       <HeroSlideshow />
-
-      {/* AI-assisted search. Hidden unless NEXT_PUBLIC_AI_SEARCH_ENABLED=true */}
-      <AiSearchPanel />
 
       {/* Featured Properties */}
       {featuredPropertiesEn && featuredPropertiesEn.length > 0 && (
