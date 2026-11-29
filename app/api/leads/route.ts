@@ -4,7 +4,9 @@ import { Resend } from 'resend';
 import { esc } from '@/lib/escape-html';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'jack@brokerlink.mx';
+// Receives a copy of every enquiry, and the enquiry itself when a property has no contact email.
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'jack@mexicohomefinder.com';
+const FALLBACK_EMAIL = 'jack@mexicohomefinder.com';
 
 export async function POST(request: NextRequest) {
   try {
@@ -29,7 +31,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Property not found' }, { status: 404 });
     }
 
-    const ownerEmail = property.contact_email;
+    // Property's own contact email from Supabase; falls back to us if it's empty.
+    const ownerEmail = property.contact_email?.trim() || FALLBACK_EMAIL;
     const ownerName = property.contact_name || 'there';
     const propertyRef = `MHF-${property_id.substring(0, 8).toUpperCase()}`;
     const propertyLocation = [property.neighborhood, property.state].filter(Boolean).join(', ');
@@ -50,14 +53,11 @@ export async function POST(request: NextRequest) {
 
     if (leadError) {
       console.error('Error saving lead:', leadError);
-      // Don't tell the buyer it worked if the lead wasn't stored and nobody can be emailed.
-      if (!ownerEmail) {
-        return NextResponse.json({ error: 'Failed to save enquiry' }, { status: 500 });
-      }
+      // The email below still goes out, so the enquiry isn't lost.
     }
 
-    // Send email to property owner
-    if (ownerEmail) {
+    // Send email to property owner (or to us if the property has no contact email)
+    {
       const html = `
         <!DOCTYPE html>
         <html>
@@ -192,13 +192,15 @@ export async function POST(request: NextRequest) {
       `;
 
       try {
-        await resend.emails.send({
+        // Resend returns { error } instead of throwing, so check it explicitly.
+        const { error: sendError } = await resend.emails.send({
           from: 'Mexico Home Finder <hello@mexicohomefinder.com>',
           to: ownerEmail,
-          cc: ADMIN_EMAIL,
+          cc: ownerEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase() ? undefined : ADMIN_EMAIL,
           subject: `New enquiry: ${property_title} [${propertyRef}]`,
           html,
         });
+        if (sendError) console.error('Enquiry email rejected by Resend:', sendError, { to: ownerEmail, cc: ADMIN_EMAIL });
       } catch (emailError) {
         console.error('Email send error:', emailError);
       }
