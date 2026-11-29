@@ -11,11 +11,11 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <Link href="/" className="inline-block mb-5">
               <Image
-                src="/Asset_1.svg"
-                alt="MexicoHomeFinder"
-                width={180}
+                src="/logo-white.svg"
+                alt="Mexico Home Finder"
+                width={189}
                 height={45}
-                className="h-[45px] w-auto brightness-0 invert"
+                className="h-[45px] w-auto"
               />
             </Link>
             <p className="text-sm leading-relaxed text-white/70">

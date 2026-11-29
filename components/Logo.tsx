@@ -23,14 +23,14 @@ function Logo({
   
   if (variant === 'icon') {
     // Icon version works on both light and dark backgrounds
-    logoSrc = '/Favicon_MHF.svg';
+    logoSrc = '/favicon.svg';
   } else {
     // Full logo has different versions for light vs dark backgrounds
-    logoSrc = theme === 'dark' ? '/MHF_logo_on_dark.svg' : '/MHF_logo_final.svg';
+    logoSrc = theme === 'dark' ? '/logo-white.svg' : '/logo.svg';
   }
   
   const defaultWidth = variant === 'icon' ? 40 : 200;
-  const defaultHeight = variant === 'icon' ? 40 : 50;
+  const defaultHeight = variant === 'icon' ? 40 : 48;
   
   return (
     <Link href="/" className={`flex items-center ${className}`}>

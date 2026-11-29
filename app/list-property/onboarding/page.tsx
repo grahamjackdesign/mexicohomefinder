@@ -120,7 +120,7 @@ export default function OnboardingPage() {
         {/* Header */}
         <div className="px-8 py-6 border-b border-gray-100">
           <div className="flex items-center justify-between mb-4">
-            <img src="/Asset_1.svg" alt="MexicoHomeFinder" className="h-8 w-auto" />
+            <img src="/logo.svg" alt="Mexico Home Finder" className="h-8 w-auto" />
             <button
               onClick={() => setLang(lang === 'en' ? 'es' : 'en')}
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"

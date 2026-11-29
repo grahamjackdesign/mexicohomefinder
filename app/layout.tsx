@@ -7,6 +7,14 @@ import LeadCapturePopup from '@/components/LeadCapturePopup';
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-KNF8G8GH';
 
 export const metadata: Metadata = {
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
+  manifest: '/site.webmanifest',
   title: {
     default: 'MexicoHomeFinder | Find Your Dream Home in Mexico',
     template: '%s | MexicoHomeFinder',
@@ -30,9 +38,18 @@ export const metadata: Metadata = {
     siteName: 'MexicoHomeFinder',
     locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: 'https://mexicohomefinder.com/og-image-1200x630.png',
+        width: 1200,
+        height: 630,
+        alt: 'Mexico Home Finder',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
+    images: ['https://mexicohomefinder.com/og-image-1200x630.png'],
     title: 'MexicoHomeFinder | Find Your Dream Home in Mexico',
     description:
       'Discover beautiful properties across Mexico. From colonial gems to beachfront villas.',

@@ -77,7 +77,7 @@ export default function NewPropertyPage() {
             <div className="flex items-center gap-4">
               <LanguageSwitcher />
               <Link href="/">
-                <img src="/Asset_1.svg" alt="MexicoHomeFinder" className="h-9 w-auto" />
+                <img src="/logo.svg" alt="Mexico Home Finder" className="h-9 w-auto" />
               </Link>
             </div>
           </div>

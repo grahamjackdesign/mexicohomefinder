@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
                   <!-- Logo header -->
                   <tr>
                     <td align="center" style="background:#ffffff;padding:28px 32px 20px;">
-                      <img src="https://mexicohomefinder.com/MHF_logo_on_white.png" alt="Mexico Home Finder" width="200" style="display:block;height:auto;" />
+                      <img src="https://mexicohomefinder.com/logo-email.png" alt="Mexico Home Finder" width="200" style="display:block;height:auto;" />
                     </td>
                   </tr>
 
@@ -169,7 +169,7 @@ export async function POST(req: NextRequest) {
                   <!-- Logo header -->
                   <tr>
                     <td align="center" style="background:#ffffff;padding:28px 32px 20px;">
-                      <img src="https://mexicohomefinder.com/MHF_logo_on_white.png" alt="Mexico Home Finder" width="200" style="display:block;height:auto;" />
+                      <img src="https://mexicohomefinder.com/logo-email.png" alt="Mexico Home Finder" width="200" style="display:block;height:auto;" />
                     </td>
                   </tr>
 

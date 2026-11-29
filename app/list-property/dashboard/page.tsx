@@ -184,7 +184,7 @@ export default function DashboardLandingPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2.5">
-              <img src="/Asset_1.svg" alt="MexicoHomeFinder" className="h-9 w-auto" />
+              <img src="/logo.svg" alt="Mexico Home Finder" className="h-9 w-auto" />
             </Link>
             <div className="flex items-center gap-4">
               <div className="flex items-center bg-gray-100 rounded-lg p-1 text-sm font-medium">

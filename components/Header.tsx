@@ -43,14 +43,12 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
-            {/* Logo — placeholder until the new logo lands. Swap the file and
-                drop the filter once a white variant exists. */}
+            {/* Logo: white version over the hero, full-colour once the header is solid. */}
             <Link href="/" className="flex items-center">
               <img
-                src="/Asset_1.svg"
+                src={transparent ? '/logo-white.svg' : '/logo.svg'}
                 alt="Mexico Home Finder"
-                className="h-[45px] sm:h-[60px] w-auto transition-[filter] duration-300"
-                style={{ filter: transparent ? 'brightness(0) invert(1)' : 'none' }}
+                className="h-[40px] sm:h-[50px] w-auto"
               />
             </Link>
 

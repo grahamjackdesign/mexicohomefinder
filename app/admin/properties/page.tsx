@@ -534,7 +534,7 @@ export default function AdminPropertiesPage() {
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
               <Link href="/">
-                <img src="/Asset_1.svg" alt="MexicoHomeFinder" className="h-9 w-auto" />
+                <img src="/logo.svg" alt="Mexico Home Finder" className="h-9 w-auto" />
               </Link>
               <span className="text-sm font-medium text-gray-500 border-l border-gray-200 pl-3">
                 Admin — Properties
