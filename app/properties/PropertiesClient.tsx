@@ -14,6 +14,7 @@ import {
   Waves,
   Wind,
   PawPrint,
+  Car,
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -30,6 +31,7 @@ type SearchParams = {
   page?: string;
   displayCurrency?: string;
   pool?: string;
+  parking?: string;
   ac?: string;
   pets?: string;
   sort?: string;
@@ -155,6 +157,7 @@ export default function PropertiesClient({
   
   // Amenity filters
   const [hasPool, setHasPool] = useState(searchParams.pool === 'true');
+  const [hasParking, setHasParking] = useState(searchParams.parking === 'true');
   const [hasAC, setHasAC] = useState(searchParams.ac === 'true');
   const [petsAllowed, setPetsAllowed] = useState(searchParams.pets === 'true');
 
@@ -215,6 +218,9 @@ export default function PropertiesClient({
     // Amenities
     if (searchParams.pool === 'true') {
       mapProps = mapProps.filter((p: any) => p.has_pool === true);
+    }
+    if (searchParams.parking === 'true') {
+      mapProps = mapProps.filter((p: any) => p.parking != null && String(p.parking).trim() !== '' && String(p.parking) !== '0');
     }
     if (searchParams.ac === 'true') {
       mapProps = mapProps.filter((p: any) => p.has_ac === true);
@@ -295,6 +301,7 @@ export default function PropertiesClient({
     if (beds) params.set('beds', beds);
     if (baths) params.set('baths', baths);
     if (hasPool) params.set('pool', 'true');
+    if (hasParking) params.set('parking', 'true');
     if (hasAC) params.set('ac', 'true');
     if (petsAllowed) params.set('pets', 'true');
     if (sortBy && sortBy !== 'featured') params.set('sort', sortBy);
@@ -304,7 +311,7 @@ export default function PropertiesClient({
       if (max) params.set('maxPrice', max);
     }
     return params;
-  }, [selectedState, selectedMunicipality, listingType, propertyType, displayCurrency, beds, baths, hasPool, hasAC, petsAllowed, sortBy, priceRange]);
+  }, [selectedState, selectedMunicipality, listingType, propertyType, displayCurrency, beds, baths, hasPool, hasParking, hasAC, petsAllowed, sortBy, priceRange]);
 
   // Helper to build params with overrides
   const buildParamsWithOverrides = useCallback((overrides: Record<string, string | null>) => {
@@ -330,11 +337,12 @@ export default function PropertiesClient({
     if (minPrice) params.set('minPrice', minPrice);
     if (maxPrice) params.set('maxPrice', maxPrice);
     if (hasPool) params.set('pool', 'true');
+    if (hasParking) params.set('parking', 'true');
     if (hasAC) params.set('ac', 'true');
     if (petsAllowed) params.set('pets', 'true');
     
     return params;
-  }, [selectedState, selectedMunicipality, listingType, propertyType, displayCurrency, beds, baths, priceRange, hasPool, hasAC, petsAllowed]);
+  }, [selectedState, selectedMunicipality, listingType, propertyType, displayCurrency, beds, baths, priceRange, hasPool, hasParking, hasAC, petsAllowed]);
 
   // Navigate with full page reload to trigger server re-fetch
   const navigateWithRefresh = useCallback((params: URLSearchParams) => {
@@ -423,6 +431,7 @@ export default function PropertiesClient({
     setBeds('');
     setBaths('');
     setHasPool(false);
+    setHasParking(false);
     setHasAC(false);
     setPetsAllowed(false);
     window.location.href = `/properties?displayCurrency=${displayCurrency}`;
@@ -436,6 +445,7 @@ export default function PropertiesClient({
     beds,
     baths,
     hasPool,
+    hasParking,
     hasAC,
     petsAllowed,
   ].filter(Boolean).length;
@@ -580,6 +590,9 @@ export default function PropertiesClient({
             <div className="flex flex-wrap gap-2">
               <button type="button" aria-pressed={hasPool} onClick={() => setHasPool(!hasPool)} className={chip(hasPool)}>
                 <Waves className="w-4 h-4" /> Pool
+              </button>
+              <button type="button" aria-pressed={hasParking} onClick={() => setHasParking(!hasParking)} className={chip(hasParking)}>
+                <Car className="w-4 h-4" /> Parking
               </button>
               <button type="button" aria-pressed={hasAC} onClick={() => setHasAC(!hasAC)} className={chip(hasAC)}>
                 <Wind className="w-4 h-4" /> A/C

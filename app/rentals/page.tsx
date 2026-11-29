@@ -18,6 +18,7 @@ type SearchParams = {
   page?: string;
   displayCurrency?: string;
   pool?: string;
+  parking?: string;
   ac?: string;
   pets?: string;
   furnished?: string;
@@ -120,6 +121,10 @@ async function getRentals(searchParams: SearchParams) {
     query = query.eq('has_pool', true);
   }
 
+  if (searchParams.parking === 'true') {
+    query = query.not('parking', 'is', null).neq('parking', '0');
+  }
+
   if (searchParams.ac === 'true') {
     query = query.eq('has_ac', true);
   }
@@ -171,7 +176,7 @@ async function getAllMapCoordinates() {
   const { data } = await supabaseServer
     .from('properties')
     .select(
-      'id, title, title_en, price, price_usd, price_mxn, currency, listing_type, property_category, state, municipality, bedrooms, bathrooms, sqft, neighborhood, images, latitude, longitude, has_pool, has_ac, pets_allowed, is_furnished, services_included, length_of_contract, featured'
+      'id, title, title_en, price, price_usd, price_mxn, currency, listing_type, property_category, state, municipality, bedrooms, bathrooms, sqft, neighborhood, images, latitude, longitude, has_pool, has_ac, pets_allowed, parking, is_furnished, services_included, length_of_contract, featured'
     )
     .eq('status', 'active')
     .eq('show_on_mhf', true)

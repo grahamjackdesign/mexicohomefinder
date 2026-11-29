@@ -20,6 +20,7 @@ type SearchParams = {
   page?: string;
   displayCurrency?: string;
   pool?: string;
+  parking?: string;
   ac?: string;
   pets?: string;
   sort?: string;
@@ -130,6 +131,10 @@ async function getProperties(searchParams: SearchParams) {
     query = query.eq('has_pool', true);
   }
 
+  if (searchParams.parking === 'true') {
+    query = query.not('parking', 'is', null).neq('parking', '0');
+  }
+
   if (searchParams.ac === 'true') {
     query = query.eq('has_ac', true);
   }
@@ -169,7 +174,7 @@ async function getProperties(searchParams: SearchParams) {
 async function getAllMapCoordinates() {
   const { data } = await supabaseServer
     .from('properties')
-    .select('id, title, title_en, price, price_usd, price_mxn, currency, listing_type, property_category, state, municipality, bedrooms, bathrooms, sqft, neighborhood, images, latitude, longitude, has_pool, has_ac, pets_allowed, featured')
+    .select('id, title, title_en, price, price_usd, price_mxn, currency, listing_type, property_category, state, municipality, bedrooms, bathrooms, sqft, neighborhood, images, latitude, longitude, has_pool, has_ac, pets_allowed, parking, featured')
     .eq('status', 'active')
     .eq('show_on_mhf', true)
     .not('latitude', 'is', null)

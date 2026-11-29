@@ -15,6 +15,7 @@ import {
   Waves,
   Wind,
   PawPrint,
+  Car,
   Sofa,
   Zap,
   Clock,
@@ -33,6 +34,7 @@ type SearchParams = {
   page?: string;
   displayCurrency?: string;
   pool?: string;
+  parking?: string;
   ac?: string;
   pets?: string;
   furnished?: string;
@@ -143,6 +145,7 @@ export default function RentalsClient({
 
   // Amenity filters
   const [hasPool, setHasPool] = useState(searchParams.pool === 'true');
+  const [hasParking, setHasParking] = useState(searchParams.parking === 'true');
   const [hasAC, setHasAC] = useState(searchParams.ac === 'true');
   const [petsAllowed, setPetsAllowed] = useState(searchParams.pets === 'true');
 
@@ -197,6 +200,9 @@ export default function RentalsClient({
     }
     if (searchParams.pool === 'true') {
       mapProps = mapProps.filter((p: any) => p.has_pool === true);
+    }
+    if (searchParams.parking === 'true') {
+      mapProps = mapProps.filter((p: any) => p.parking != null && String(p.parking).trim() !== '' && String(p.parking) !== '0');
     }
     if (searchParams.ac === 'true') {
       mapProps = mapProps.filter((p: any) => p.has_ac === true);
@@ -259,6 +265,7 @@ export default function RentalsClient({
     if (beds) params.set('beds', beds);
     if (baths) params.set('baths', baths);
     if (hasPool) params.set('pool', 'true');
+    if (hasParking) params.set('parking', 'true');
     if (hasAC) params.set('ac', 'true');
     if (petsAllowed) params.set('pets', 'true');
     if (isFurnished) params.set('furnished', 'true');
@@ -279,6 +286,7 @@ export default function RentalsClient({
     beds,
     baths,
     hasPool,
+    hasParking,
     hasAC,
     petsAllowed,
     isFurnished,
@@ -325,6 +333,7 @@ export default function RentalsClient({
       if (minPrice) params.set('minPrice', minPrice);
       if (maxPrice) params.set('maxPrice', maxPrice);
       if (hasPool) params.set('pool', 'true');
+      if (hasParking) params.set('parking', 'true');
       if (hasAC) params.set('ac', 'true');
       if (petsAllowed) params.set('pets', 'true');
       if (isFurnished) params.set('furnished', 'true');
@@ -342,6 +351,7 @@ export default function RentalsClient({
       baths,
       priceRange,
       hasPool,
+      hasParking,
       hasAC,
       petsAllowed,
       isFurnished,
@@ -444,6 +454,7 @@ export default function RentalsClient({
     setBeds('');
     setBaths('');
     setHasPool(false);
+    setHasParking(false);
     setHasAC(false);
     setPetsAllowed(false);
     setIsFurnished(false);
@@ -460,6 +471,7 @@ export default function RentalsClient({
     beds,
     baths,
     hasPool,
+    hasParking,
     hasAC,
     petsAllowed,
     isFurnished,
@@ -779,6 +791,18 @@ export default function RentalsClient({
                       />
                       <Waves className="w-4 h-4 text-gray-500" />
                       <span className="text-sm text-gray-700">Pool</span>
+                    </label>
+
+                    {/* Parking */}
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={hasParking}
+                        onChange={(e) => setHasParking(e.target.checked)}
+                        className="w-4 h-4 rounded border-gray-300 text-secondary focus:ring-secondary"
+                      />
+                      <Car className="w-4 h-4 text-gray-500" />
+                      <span className="text-sm text-gray-700">Parking</span>
                     </label>
 
                     {/* AC */}

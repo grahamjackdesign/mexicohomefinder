@@ -16,7 +16,6 @@ const playfair = Playfair_Display({
 const bodyFont = Work_Sans({
   subsets: ["latin"],
   variable: "--font-ds-sans",
-  weight: ["400", "500"],
   display: "swap",
 });
 
