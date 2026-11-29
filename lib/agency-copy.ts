@@ -16,8 +16,16 @@ export const copy = {
     steps: [
       { t: 'Nos dejas tu sitio web', d: 'Solo necesitamos tus datos y la dirección de tu página. Tarda menos de un minuto.' },
       { t: 'Nosotros importamos tu inventario', d: 'Copiamos tus propiedades —fotos, descripciones y precios— a nuestra plataforma y las revisamos una por una.' },
-      { t: 'Recibes consultas directas', d: 'Los compradores te contactan a ti. Tus propiedades salen con tu nombre y tus datos de contacto.' },
+      { t: 'Recibes consultas directas', d: 'Los compradores te contactan a ti. Tus propiedades salen con tu nombre y tus datos de contacto. Nosotros también recibimos una copia de cada consulta, solo para medir qué tan bien funciona el sitio, nunca para cobrarte por contactos.' },
     ],
+    bizTitle: 'Cómo funciona nuestro negocio',
+    bizIntro: 'Somos un portal joven. Antes de pedirte cualquier compromiso comercial, primero tenemos que demostrarte que el sitio te aporta valor.',
+    biz: [
+      { t: 'Hoy', d: 'Publicamos tus propiedades sin costo y sin contrato. Puedes pedir que las retiremos cuando quieras.' },
+      { t: 'Durante 6 meses', d: 'Tú ves si el sitio te trae consultas. Nosotros recibimos una copia de ellas para medir cómo funciona la plataforma.' },
+      { t: 'Después de 6 meses', d: 'Si el sitio te ha traído beneficios, te proponemos una tarifa anual modesta para seguir publicando. Si no, retiramos tus propiedades y no pagas nada.' },
+    ],
+    bizNote: 'Nunca cobramos por contactos ni comisiones. No se cobra nada sin tu aceptación expresa.',
     worksTitle: 'Así funciona el sitio',
     worksSub: 'Simple para el comprador, directo para ti.',
     works: [
@@ -72,7 +80,7 @@ export const copy = {
       { q: '¿Qué pasa después de los 6 meses?', a: 'Después de los 6 meses la tarifa anual es de $99 USD + IVA hasta 20 propiedades, $199 USD + IVA de 21 a 50 y $399 USD + IVA de 51 a 100. Te avisaremos antes de que termine el periodo y no se te cobra nada sin tu aceptación expresa. Nunca cobraremos por contactos ni comisiones.' },
       { q: '¿Cómo obtienen mis propiedades?', a: 'Con tu autorización, copiamos las propiedades publicadas en tu sitio web. Revisamos cada una antes de publicarla.' },
       { q: '¿Puedo pedir que retiren mis propiedades?', a: 'Sí, en cualquier momento. Escríbenos y las retiramos.' },
-      { q: '¿Quién recibe las consultas de los compradores?', a: 'Tú. Las consultas se envían directamente a tu correo.' },
+      { q: '¿Quién recibe las consultas de los compradores?', a: 'Tú. Las consultas se envían directamente a tu correo. Nosotros recibimos una copia solo para medir qué tan bien funciona el sitio; nunca cobramos por contactos.' },
       { q: '¿Tengo que ser miembro de AMPI?', a: 'No. Está abierto a agencias, brokers y agentes independientes con sitio web propio.' },
     ],
     footNote: 'Mexico Home Finder es un portal de propiedades en México.',
@@ -89,8 +97,16 @@ export const copy = {
     steps: [
       { t: 'Give us your website', d: 'We only need your details and your website address. It takes under a minute.' },
       { t: 'We import your inventory', d: 'We copy your listings — photos, descriptions and prices — onto our platform and review each one.' },
-      { t: 'You get direct enquiries', d: 'Buyers contact you. Your listings carry your name and contact details.' },
+      { t: 'You get direct enquiries', d: 'Buyers contact you. Your listings carry your name and contact details. We also get a copy of every enquiry, only to monitor how well the site is working, never to charge you for leads.' },
     ],
+    bizTitle: 'How our business works',
+    bizIntro: 'We are a young listings site. Before we ask you for any kind of commercial agreement, we first need to show you value.',
+    biz: [
+      { t: 'Today', d: 'We list your properties at no cost and with no contract. Ask us to take them down whenever you like.' },
+      { t: 'For 6 months', d: 'You see whether the site brings you enquiries. We receive a copy of them to monitor how the platform is performing.' },
+      { t: 'After 6 months', d: 'If the site has brought you benefit, we will offer a modest annual fee to stay listed. If not, we take your listings down and you pay nothing.' },
+    ],
+    bizNote: 'We never charge for leads or take commission. Nothing is charged without your express agreement.',
     worksTitle: 'How the site works',
     worksSub: 'Simple for the buyer, direct for you.',
     works: [
@@ -144,7 +160,7 @@ export const copy = {
       { q: 'What happens after 6 months?', a: 'After the 6 months the annual fee is $99 USD + IVA for up to 20 listings, $199 USD + IVA for 21 to 50 and $399 USD + IVA for 51 to 100. We’ll let you know before the period ends and you are never charged without your express agreement. We will never charge for leads or take commission.' },
       { q: 'How do you get my listings?', a: 'With your permission, we copy the properties published on your website. We review each one before it goes live.' },
       { q: 'Can I ask you to remove my listings?', a: 'Yes, at any time. Email us and we’ll take them down.' },
-      { q: 'Who receives buyer enquiries?', a: 'You do. Enquiries go straight to your email.' },
+      { q: 'Who receives buyer enquiries?', a: 'You do. Enquiries go straight to your email. We receive a copy only to monitor how well the site is working; we never charge for leads.' },
       { q: 'Do I need to be an AMPI member?', a: 'No. It’s open to agencies, brokers and independent agents with their own website.' },
     ],
     footNote: 'Mexico Home Finder is a Mexico property portal.',

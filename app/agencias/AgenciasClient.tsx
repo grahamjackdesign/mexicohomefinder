@@ -125,6 +125,23 @@ export default function AgenciasClient() {
               </div>
             ))}
           </div>
+
+          {/* Business model: builds trust */}
+          <div className="mt-8 rounded-[var(--radius-card)] bg-[var(--brand-bg)] p-8 sm:p-10">
+            <div className="max-w-3xl mx-auto text-center mb-10">
+              <h3 className="text-2xl sm:text-3xl font-light mb-4">{c.bizTitle}</h3>
+              <p className="text-lg text-[var(--brand-muted)] leading-relaxed">{c.bizIntro}</p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-8">
+              {c.biz.map((b) => (
+                <div key={b.t} className="border-t border-[var(--brand-line)] pt-5">
+                  <div className="text-sm uppercase tracking-[0.2em] text-[var(--brand-muted)] mb-2">{b.t}</div>
+                  <p className="leading-relaxed">{b.d}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-center text-sm text-[var(--brand-muted)] mt-8">{c.bizNote}</p>
+          </div>
         </div>
       </section>
 
