@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { ADMIN_EMAIL } from '@/lib/admin-email';
 import { esc } from '@/lib/escape-html';
 
 const resend = new Resend(process.env.RESEND_API_KEY)
@@ -9,7 +10,7 @@ export async function POST(req: NextRequest) {
 
   const { error } = await resend.emails.send({
     from: 'Mexico Home Finder <hello@mexicohomefinder.com>',
-    to: 'jack@brokerlink.mx',
+    to: ADMIN_EMAIL,
     subject: `New property submission: ${String(title).replace(/[\r\n]+/g, " ")}`,
     html: `
       <h2>New MHF Property Submission</h2>

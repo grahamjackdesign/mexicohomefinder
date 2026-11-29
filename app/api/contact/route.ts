@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { ADMIN_EMAIL } from '@/lib/admin-email';
 import { esc } from '@/lib/escape-html';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
     // Send email
     await resend.emails.send({
       from: 'MexicoHomeFinder <contact@mexicohomefinder.com>',
-      to: 'jack@brokerlink.mx',
+      to: ADMIN_EMAIL,
       replyTo: email,
       subject: `🔔 New Contact: ${name}`,
       html: emailHtml,

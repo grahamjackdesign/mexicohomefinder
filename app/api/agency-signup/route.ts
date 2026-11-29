@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { Resend } from 'resend';
+import { ADMIN_EMAIL } from '@/lib/admin-email';
 import { supabaseAdmin } from '@/lib/supabase';
 import { esc } from '@/lib/escape-html';
 import { copy, AGENCY_TERMS_VERSION } from '@/lib/agency-copy';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'jack@brokerlink.mx';
 
 const schema = z.object({
   firstName: z.string().trim().min(1).max(80),

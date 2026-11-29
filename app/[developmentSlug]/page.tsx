@@ -59,7 +59,7 @@ const developmentData = {
   ],
   
   // Contact
-  contactEmail: 'jack@brokerlink.mx',
+  contactEmail: 'jack@mexicohomefinder.com',
   contactPhone: '+52 415 123 4567',
   contactWhatsapp: '524151234567',
 };

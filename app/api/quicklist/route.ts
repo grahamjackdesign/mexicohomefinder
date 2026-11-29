@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
+import { ADMIN_EMAIL } from '@/lib/admin-email';
 import { esc } from '@/lib/escape-html';
 
 const supabaseAdmin = createClient(
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
 
     await resend.emails.send({
       from: 'Mexico Home Finder <hello@mexicohomefinder.com>',
-      to: 'jack@brokerlink.mx',
+      to: ADMIN_EMAIL,
       subject: `New Quicklist Submission: ${String(title).replace(/[\r\n]+/g, " ")}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">

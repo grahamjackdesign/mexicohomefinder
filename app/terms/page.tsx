@@ -191,7 +191,7 @@ export default function TermsOfServicePage() {
                 If you have any questions about these Terms of Service, please contact us at:
               </p>
               <p className="text-gray-700">
-                Email: jack@brokerlink.mx<br />
+                Email: jack@mexicohomefinder.com<br />
                 Address: San Miguel de Allende, Guanajuato, Mexico
               </p>
             </section>

@@ -2,11 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin, supabaseServer } from '@/lib/supabase';
 import { Resend } from 'resend';
 import { esc } from '@/lib/escape-html';
+import { ADMIN_EMAIL } from '@/lib/admin-email';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-// Receives a copy of every enquiry, and the enquiry itself when a property has no contact email.
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'jack@mexicohomefinder.com';
-const FALLBACK_EMAIL = 'jack@mexicohomefinder.com';
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,8 +29,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Property not found' }, { status: 404 });
     }
 
-    // Property's own contact email from Supabase; falls back to us if it's empty.
-    const ownerEmail = property.contact_email?.trim() || FALLBACK_EMAIL;
+    // Property's own contact email from Supabase; falls back to ADMIN_EMAIL if it's empty. ADMIN_EMAIL also gets a copy of every enquiry.
+    const ownerEmail = property.contact_email?.trim() || ADMIN_EMAIL;
     const ownerName = property.contact_name || 'there';
     const propertyRef = `MHF-${property_id.substring(0, 8).toUpperCase()}`;
     const propertyLocation = [property.neighborhood, property.state].filter(Boolean).join(', ');
