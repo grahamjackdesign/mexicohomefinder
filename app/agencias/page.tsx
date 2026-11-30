@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import WhatsAppButton from '@/components/WhatsAppButton';
 import AgenciasClient from './AgenciasClient';
 
 export const metadata: Metadata = {
@@ -15,6 +16,10 @@ export default function AgenciasPage() {
       <Header />
       <AgenciasClient />
       <Footer />
+      <WhatsAppButton
+        message="Hola, tengo una pregunta sobre publicar mis propiedades en Mexico Home Finder."
+        label="Escríbenos por WhatsApp"
+      />
     </>
   );
 }

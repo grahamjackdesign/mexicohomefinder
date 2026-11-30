@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import WhatsAppButton from '@/components/WhatsAppButton';
 import HeroSlideshow from '@/components/HeroSlideshow';
 import PropertyCard from '@/components/PropertyCard';
 import ContactForm from '@/components/ContactForm';
@@ -432,6 +433,7 @@ export default async function HomePage() {
       </section>
 
       <Footer />
+      <WhatsAppButton />
     </>
   );
 }

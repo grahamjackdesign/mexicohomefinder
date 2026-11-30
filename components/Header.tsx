@@ -59,7 +59,7 @@ export default function Header() {
               <Link href="/#buying-guide" className={linkClass}>Buying Guide</Link>
               <Link href="/#contact-form" className={linkClass}>Contact</Link>
               <button
-                onClick={() => router.push('/list-property/register')}
+                onClick={() => router.push('/agencias')}
                 className={`ml-2 px-5 py-2 rounded-full text-sm font-normal tracking-wide border transition-colors ${
                   transparent
                     ? 'border-white/80 text-white hover:bg-white hover:text-[var(--brand-ink)]'
