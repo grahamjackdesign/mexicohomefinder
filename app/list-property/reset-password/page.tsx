@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Lock, Globe, CheckCircle, Eye, EyeOff, AlertCircle, Home } from 'lucide-react';
+import { Lock, Globe, CheckCircle, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 const content = {
@@ -119,16 +119,12 @@ export default function ResetPasswordPage() {
   };
 
   const Header = () => (
-    <div className="px-6 py-5" style={{ backgroundColor: '#1B2B4B' }}>
+    <div className="px-6 py-6" style={{ backgroundColor: 'var(--brand-accent)' }}>
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center">
-            <Home className="w-5 h-5" style={{ color: 'var(--brand-accent)' }} />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-white">{t.title}</h1>
-            <p className="text-white/70 text-sm">{t.subtitle}</p>
-          </div>
+        <div>
+          <img src="/logo-white.svg" alt="Mexico Home Finder" className="h-9 w-auto mb-4" />
+          <h1 className="text-2xl font-light text-white">{t.title}</h1>
+          <p className="text-white/70 text-sm mt-1">{t.subtitle}</p>
         </div>
         <button
           onClick={() => setLang(lang === 'en' ? 'es' : 'en')}
@@ -142,8 +138,8 @@ export default function ResetPasswordPage() {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-accent)' }}>
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-bg)' }}>
+      <div className="bg-white rounded-[var(--radius-panel)] shadow-xl border border-[var(--brand-line)] max-w-md w-full overflow-hidden">
         <Header />
         <div className="p-6">
 
@@ -162,7 +158,7 @@ export default function ResetPasswordPage() {
               <p className="text-gray-600 mb-6">{t.errorExpired}</p>
               <Link
                 href="/list-property/forgot-password"
-                className="inline-block px-6 py-2.5 text-white font-semibold rounded-xl transition-colors"
+                className="inline-block px-6 py-2.5 text-white font-semibold rounded-full transition-colors"
                 style={{ backgroundColor: 'var(--brand-accent)' }}
               >
                 {t.requestNew}
@@ -175,11 +171,11 @@ export default function ResetPasswordPage() {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-8 h-8 text-green-600" />
               </div>
-              <h2 className="text-xl font-bold mb-2" style={{ color: '#1B2B4B' }}>{t.successTitle}</h2>
+              <h2 className="text-xl font-light mb-2" style={{ color: 'var(--brand-ink)' }}>{t.successTitle}</h2>
               <p className="text-gray-600 mb-6">{t.successMessage}</p>
               <Link
                 href="/list-property/login"
-                className="inline-block px-6 py-2.5 text-white font-semibold rounded-xl transition-colors"
+                className="inline-block px-6 py-2.5 text-white font-semibold rounded-full transition-colors"
                 style={{ backgroundColor: 'var(--brand-accent)' }}
               >
                 {t.signIn}
@@ -197,7 +193,7 @@ export default function ResetPasswordPage() {
               )}
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">{t.newPassword}</label>
+                  <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">{t.newPassword}</label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input
@@ -207,7 +203,7 @@ export default function ResetPasswordPage() {
                       onChange={handleChange}
                       required
                       minLength={8}
-                      className="w-full pl-10 pr-12 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                      className="w-full pl-10 pr-12 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
                     />
                     <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                       {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -215,7 +211,7 @@ export default function ResetPasswordPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">{t.confirmPassword}</label>
+                  <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">{t.confirmPassword}</label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input
@@ -225,7 +221,7 @@ export default function ResetPasswordPage() {
                       onChange={handleChange}
                       required
                       minLength={8}
-                      className="w-full pl-10 pr-12 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                      className="w-full pl-10 pr-12 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
                     />
                     <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                       {showConfirm ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -235,7 +231,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 text-white font-semibold rounded-full transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                   style={{ backgroundColor: 'var(--brand-accent)' }}
                 >
                   {isLoading ? (

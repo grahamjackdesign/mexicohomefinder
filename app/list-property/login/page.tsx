@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Home, Mail, Lock, ArrowLeft, Eye, EyeOff, Globe } from 'lucide-react';
+import { Mail, Lock, ArrowLeft, Eye, EyeOff, Globe } from 'lucide-react';
 import { ADMIN_EMAIL } from '@/lib/admin-email';
 import { supabase } from '@/lib/supabase';
 
@@ -100,11 +100,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-accent)' }}>
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-bg)' }}>
+      <div className="bg-white rounded-[var(--radius-panel)] shadow-xl border border-[var(--brand-line)] max-w-md w-full overflow-hidden">
 
-        {/* Header — dark blue */}
-        <div className="px-6 py-5" style={{ backgroundColor: '#1B2B4B' }}>
+        {/* Header */}
+        <div className="px-6 py-6" style={{ backgroundColor: 'var(--brand-accent)' }}>
           <div className="flex items-center justify-between mb-4">
             <Link
               href="/"
@@ -121,22 +121,16 @@ export default function LoginPage() {
               {t.switchLang}
             </button>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-              <Home className="w-5 h-5" style={{ color: 'var(--brand-accent)' }} />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-white">{t.title}</h1>
-              <p className="text-white/60 text-sm">{t.subtitle}</p>
-            </div>
-          </div>
+          <img src="/logo-white.svg" alt="Mexico Home Finder" className="h-9 w-auto mb-4" />
+          <h1 className="text-2xl font-light text-white">{t.title}</h1>
+          <p className="text-white/70 text-sm mt-1">{t.subtitle}</p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
+            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl">
               {error}
             </div>
           )}
@@ -146,7 +140,7 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={isGoogleLoading}
-            className="w-full py-3 px-4 bg-white border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 rounded-xl font-medium text-gray-700 transition-colors flex items-center justify-center gap-3"
+            className="w-full h-12 px-4 bg-white border border-[var(--brand-line)] hover:border-[var(--brand-ink)] rounded-full font-medium text-[var(--brand-ink)] transition-colors flex items-center justify-center gap-3"
           >
             {isGoogleLoading ? (
               <div className="w-5 h-5 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin" />
@@ -166,16 +160,16 @@ export default function LoginPage() {
           {/* Divider */}
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200" />
+              <div className="w-full border-t border-[var(--brand-line)]" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-white text-gray-500">{t.orContinueWith}</span>
+              <span className="px-4 bg-white text-[var(--brand-muted)]">{t.orContinueWith}</span>
             </div>
           </div>
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t.email}</label>
+            <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">{t.email}</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
@@ -184,15 +178,14 @@ export default function LoginPage() {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:border-transparent transition-colors"
-                style={{ '--tw-ring-color': 'var(--brand-accent)' } as React.CSSProperties}
+                className="w-full pl-10 pr-4 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
               />
             </div>
           </div>
 
           {/* Password */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t.password}</label>
+            <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">{t.password}</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
@@ -201,7 +194,7 @@ export default function LoginPage() {
                 value={formData.password}
                 onChange={handleChange}
                 required
-                className="w-full pl-10 pr-12 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:border-transparent transition-colors"
+                className="w-full pl-10 pr-12 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
               />
               <button
                 type="button"
@@ -218,7 +211,7 @@ export default function LoginPage() {
             <Link
               href="/list-property/forgot-password"
               className="text-sm hover:underline"
-              style={{ color: 'var(--brand-accent)' }}
+              style={{ color: 'var(--brand-ink)' }}
             >
               {t.forgotPassword}
             </Link>
@@ -228,7 +221,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full h-12 text-white text-xs uppercase tracking-[0.18em] rounded-full transition-colors flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-[var(--brand-accent-hover)]"
             style={{ backgroundColor: 'var(--brand-accent)' }}
           >
             {isLoading ? (
@@ -239,12 +232,12 @@ export default function LoginPage() {
           </button>
 
           {/* Create account */}
-          <p className="text-center text-sm text-gray-600">
+          <p className="text-center text-sm text-[var(--brand-muted)]">
             {t.noAccount}{' '}
             <Link
-              href="/register"
+              href="/list-property/register"
               className="font-medium hover:underline"
-              style={{ color: 'var(--brand-accent)' }}
+              style={{ color: 'var(--brand-ink)' }}
             >
               {t.createAccount}
             </Link>

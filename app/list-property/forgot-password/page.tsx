@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Home, Mail, ArrowLeft, Globe, CheckCircle, AlertCircle } from 'lucide-react';
+import { Mail, ArrowLeft, Globe, CheckCircle, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 const content = {
@@ -88,10 +88,10 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary via-primary-light to-primary flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-bg)' }}>
+      <div className="bg-white rounded-[var(--radius-panel)] shadow-xl border border-[var(--brand-line)] max-w-md w-full overflow-hidden">
         {/* Header */}
-        <div className="bg-primary px-6 py-5">
+        <div className="px-6 py-6" style={{ backgroundColor: 'var(--brand-accent)' }}>
           <div className="flex items-center justify-between mb-4">
             <Link
               href="/list-property/login"
@@ -108,14 +108,10 @@ export default function ForgotPasswordPage() {
               {t.switchLang}
             </button>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center">
-              <Home className="w-5 h-5 text-secondary" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-white">{t.title}</h1>
-              <p className="text-white/70 text-sm">{t.subtitle}</p>
-            </div>
+          <div>
+            <img src="/logo-white.svg" alt="Mexico Home Finder" className="h-9 w-auto mb-4" />
+            <h1 className="text-2xl font-light text-white">{t.title}</h1>
+            <p className="text-white/70 text-sm mt-1">{t.subtitle}</p>
           </div>
         </div>
 
@@ -126,12 +122,12 @@ export default function ForgotPasswordPage() {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-8 h-8 text-green-600" />
               </div>
-              <h2 className="text-xl font-bold text-primary mb-2">{t.successTitle}</h2>
+              <h2 className="text-xl font-light text-[var(--brand-ink)] mb-2">{t.successTitle}</h2>
               <p className="text-gray-600 mb-2">{t.successMessage}</p>
               <p className="text-sm text-gray-500 mb-6">{t.successNote}</p>
               <Link
                 href="/list-property/login"
-                className="inline-block px-6 py-2.5 bg-secondary hover:bg-secondary-dark text-white font-semibold rounded-xl transition-colors"
+                className="inline-block px-6 py-2.5 bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-semibold rounded-full transition-colors"
               >
                 {t.backToLogin}
               </Link>
@@ -148,11 +144,11 @@ export default function ForgotPasswordPage() {
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
               </div>
-              <h2 className="text-xl font-bold text-primary mb-2">{t.googleTitle}</h2>
+              <h2 className="text-xl font-light text-[var(--brand-ink)] mb-2">{t.googleTitle}</h2>
               <p className="text-gray-600 mb-6">{t.googleMessage}</p>
               <Link
                 href="/list-property/login"
-                className="inline-block px-6 py-2.5 bg-secondary hover:bg-secondary-dark text-white font-semibold rounded-xl transition-colors"
+                className="inline-block px-6 py-2.5 bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-semibold rounded-full transition-colors"
               >
                 {t.googleButton}
               </Link>
@@ -169,7 +165,7 @@ export default function ForgotPasswordPage() {
               )}
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">{t.email}</label>
+                  <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">{t.email}</label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input
@@ -177,14 +173,14 @@ export default function ForgotPasswordPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                      className="w-full pl-10 pr-4 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 bg-secondary hover:bg-secondary-dark disabled:bg-secondary/50 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] disabled:opacity-50 text-white font-semibold rounded-full transition-colors flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

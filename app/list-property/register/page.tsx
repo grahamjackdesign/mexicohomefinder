@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Home, Mail, Lock, User, Phone, ArrowLeft, Eye, EyeOff, Globe, CheckCircle } from 'lucide-react';
+import { Mail, Lock, User, Phone, ArrowLeft, Eye, EyeOff, Globe, CheckCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 const content = {
@@ -163,8 +163,8 @@ export default function RegisterPage() {
   // Success state
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, var(--brand-accent) 0%, #a85a3a 100%)' }}>
-        <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-bg)' }}>
+        <div className="bg-white rounded-[var(--radius-panel)] shadow-xl border border-[var(--brand-line)] max-w-md w-full p-8 text-center">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
@@ -172,7 +172,7 @@ export default function RegisterPage() {
           <p className="text-gray-600 mb-8">{t.successMessage}</p>
           <Link
             href="/list-property/login"
-            className="inline-block w-full py-3 text-white font-semibold rounded-xl transition-colors hover:brightness-110"
+            className="inline-block w-full py-3 text-white font-semibold rounded-full transition-colors hover:brightness-110"
             style={{ backgroundColor: 'var(--brand-accent)' }}
           >
             {t.goToLogin}
@@ -183,10 +183,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, var(--brand-accent) 0%, #a85a3a 100%)' }}>
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-bg)' }}>
+      <div className="bg-white rounded-[var(--radius-panel)] shadow-xl border border-[var(--brand-line)] max-w-md w-full overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-5" style={{ backgroundColor: 'var(--brand-accent)' }}>
+        <div className="px-6 py-6" style={{ backgroundColor: 'var(--brand-accent)' }}>
           <div className="flex items-center justify-between mb-4">
             <Link
               href="/"
@@ -203,14 +203,10 @@ export default function RegisterPage() {
               {t.switchLang}
             </button>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center">
-              <Home className="w-5 h-5 text-secondary" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-white">{t.title}</h1>
-              <p className="text-white/70 text-sm">{t.subtitle}</p>
-            </div>
+          <div>
+            <img src="/logo-white.svg" alt="Mexico Home Finder" className="h-9 w-auto mb-4" />
+            <h1 className="text-2xl font-light text-white">{t.title}</h1>
+            <p className="text-white/70 text-sm mt-1">{t.subtitle}</p>
           </div>
         </div>
 
@@ -228,7 +224,7 @@ export default function RegisterPage() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={isGoogleLoading}
-            className="w-full py-3 px-4 bg-white border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 rounded-xl font-medium text-gray-700 transition-colors flex items-center justify-center gap-3"
+            className="w-full h-12 px-4 bg-white border border-[var(--brand-line)] hover:border-[var(--brand-ink)] rounded-full font-medium text-[var(--brand-ink)] transition-colors flex items-center justify-center gap-3"
           >
             {isGoogleLoading ? (
               <div className="w-5 h-5 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin" />
@@ -260,7 +256,7 @@ export default function RegisterPage() {
           {/* Divider */}
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200"></div>
+              <div className="w-full border-t border-[var(--brand-line)]"></div>
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-4 bg-white text-gray-500">{t.orContinueWith}</span>
@@ -270,7 +266,7 @@ export default function RegisterPage() {
           {/* Name Fields */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">
                 {t.firstName}
               </label>
               <div className="relative">
@@ -281,12 +277,12 @@ export default function RegisterPage() {
                   value={formData.firstName}
                   onChange={handleChange}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                  className="w-full pl-10 pr-4 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">
                 {t.lastName}
               </label>
               <input
@@ -295,14 +291,14 @@ export default function RegisterPage() {
                 value={formData.lastName}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                className="w-full px-4 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
               />
             </div>
           </div>
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">
               {t.email}
             </label>
             <div className="relative">
@@ -313,14 +309,14 @@ export default function RegisterPage() {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                className="w-full pl-10 pr-4 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
               />
             </div>
           </div>
 
           {/* Phone */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">
               {t.phone}
             </label>
             <div className="relative">
@@ -331,14 +327,14 @@ export default function RegisterPage() {
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder={t.phonePlaceholder}
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                className="w-full pl-10 pr-4 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
               />
             </div>
           </div>
 
           {/* Password */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">
               {t.password}
             </label>
             <div className="relative">
@@ -349,7 +345,7 @@ export default function RegisterPage() {
                 value={formData.password}
                 onChange={handleChange}
                 required
-                className="w-full pl-10 pr-12 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                className="w-full pl-10 pr-12 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
               />
               <button
                 type="button"
@@ -364,7 +360,7 @@ export default function RegisterPage() {
 
           {/* Confirm Password */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label className="block text-sm font-medium text-[var(--brand-ink)] mb-1.5">
               {t.confirmPassword}
             </label>
             <div className="relative">
@@ -375,7 +371,7 @@ export default function RegisterPage() {
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
-                className="w-full pl-10 pr-12 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors"
+                className="w-full pl-10 pr-12 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors"
               />
               <button
                 type="button"
@@ -395,15 +391,15 @@ export default function RegisterPage() {
               id="agreeToTerms"
               checked={formData.agreeToTerms}
               onChange={handleChange}
-              className="mt-1 w-4 h-4 text-secondary border-gray-300 rounded focus:ring-secondary"
+              className="mt-1 w-4 h-4 accent-[var(--brand-accent)] rounded"
             />
             <label htmlFor="agreeToTerms" className="text-sm text-gray-600">
               {t.termsPrefix}{' '}
-              <Link href="/terms" style={{ color: 'var(--brand-accent)' }} className="hover:underline">
+              <Link href="/terms" style={{ color: 'var(--brand-ink)' }} className="hover:underline">
                 {t.terms}
               </Link>{' '}
               {t.termsAnd}{' '}
-              <Link href="/privacy" style={{ color: 'var(--brand-accent)' }} className="hover:underline">
+              <Link href="/privacy" style={{ color: 'var(--brand-ink)' }} className="hover:underline">
                 {t.privacy}
               </Link>
             </label>
@@ -413,7 +409,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 text-white font-semibold rounded-xl transition-colors hover:brightness-110 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-3 text-white font-semibold rounded-full transition-colors hover:brightness-110 disabled:opacity-50 flex items-center justify-center gap-2"
             style={{ backgroundColor: 'var(--brand-accent)' }}
           >
             {isLoading ? (
@@ -426,7 +422,7 @@ export default function RegisterPage() {
           {/* Sign In Link */}
           <p className="text-center text-sm text-gray-600">
             {t.alreadyHave}{' '}
-            <Link href="/list-property/login" className="font-medium hover:underline" style={{ color: 'var(--brand-accent)' }}>
+            <Link href="/list-property/login" className="font-medium hover:underline" style={{ color: 'var(--brand-ink)' }}>
               {t.signIn}
             </Link>
           </p>
