@@ -1,5 +1,6 @@
 import { fetchText } from './safe-fetch';
 import { askClaudeJson } from './claude';
+import { renderHtml, renderAvailable } from './render';
 import { getStateNames, getMunicipalitiesByState } from '@/lib/locations';
 
 const IMG_BAD = /(logo|icon|favicon|sprite|avatar|placeholder|loader|spinner|pixel|blank|whatsapp|facebook|instagram|youtube|badge|flag|arrow|banner|header|footer|marker|pin\.)/i;
@@ -115,12 +116,26 @@ function canon(v: unknown, list: string[]): string | null {
 export async function extractListing(url: string): Promise<{ row: Record<string, any>; photoUrls: string[]; warnings: string[] }> {
   const page = await fetchText(url, { maxBytes: 3_000_000 });
   if (!page.ok) throw new Error(`Page returned HTTP ${page.status}${page.status === 403 ? ' (the site blocks automated access)' : ''}`);
-  const html = page.text;
+  let html = page.text;
   const base = new URL(page.finalUrl);
-  const text = pageText(html);
-  const imgs = imageCandidates(html, base);
+  let text = pageText(html);
+  let imgs = imageCandidates(html, base);
   const warnings: string[] = [];
-  if (text.length < 600) warnings.push('Very little text found: the page may load its content with JavaScript.');
+
+  // Pages that load their listing with JavaScript arrive as an empty shell ("Loading property..."): render them in a real browser.
+  const shell = /loading (the )?(property|listing)|loading\.\.\./i.test(text) || text.length < 1500;
+  if (shell && renderAvailable()) {
+    try {
+      html = await renderHtml(page.finalUrl);
+      text = pageText(html);
+      imgs = imageCandidates(html, base);
+      warnings.push('Rendered in a browser (the page loads its content with JavaScript).');
+    } catch (e: any) {
+      warnings.push(`Browser rendering failed: ${e?.message || 'unknown error'}`);
+    }
+  } else if (text.length < 600) {
+    warnings.push('Very little text found: the page may load its content with JavaScript.');
+  }
 
   const states = getStateNames();
   const system = `You extract one real estate listing from a web page of a Mexican agency. Reply with ONLY a JSON object, no commentary.
@@ -135,7 +150,7 @@ photoIndexes = indexes (from the IMAGES list) of the photos of THIS property onl
     const js = /loading (the )?(property|listing)|loading\.\.\./i.test(text) || warnings.length > 0;
     throw new Error(
       js
-        ? 'This page loads its listing with JavaScript, so the importer cannot read it (it only sees an empty page). Try the site\'s EasyBroker/API feed instead.'
+        ? 'This page loads its listing with JavaScript, so the importer cannot read it (it only sees an empty page). ' + (renderAvailable() ? 'Even the browser render found no listing on it.' : 'Set BROWSERLESS_API_KEY to enable browser rendering, or use the EasyBroker import.')
         : 'Not a single-property page'
     );
   }
