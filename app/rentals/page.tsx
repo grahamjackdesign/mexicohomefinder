@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { supabaseServer } from '@/lib/supabase';
 import Header from '@/components/Header';
 import RentalsClient from './RentalsClient';
+import AiSearchPanel from '@/components/AiSearchPanel';
 
 // Force dynamic rendering - no caching
 export const dynamic = 'force-dynamic';
@@ -207,7 +208,8 @@ export default async function RentalsPage({
   return (
     <>
       <Header />
-      <main className="pt-16 sm:pt-18 h-screen flex flex-col">
+      <main className="pt-20 sm:pt-24 min-h-screen flex flex-col">
+        <AiSearchPanel variant="compact" />
         <Suspense
           fallback={
             <div className="flex-1 flex items-center justify-center">
