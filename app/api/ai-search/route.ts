@@ -44,8 +44,9 @@ async function getLocations(): Promise<Record<string, string[]>> {
 
 const canon = (value: unknown, options: string[]) => {
   if (typeof value !== 'string') return null;
-  const v = value.trim().toLowerCase();
-  return options.find((o) => o.toLowerCase() === v) ?? null;
+  const n = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const v = n(value);
+  return options.find((o) => n(o) === v) ?? null;
 };
 
 // Simple keyword parser used only if the AI step fails. Handles the common cases: place, type, beds, baths, parking, price.
@@ -61,6 +62,12 @@ function keywordFilters(q: string, byState: Record<string, string[]>) {
     }
   }
   if (!out.state) for (const state of Object.keys(byState)) if (t.includes(norm(state))) out.state = state;
+  if (!out.state) {
+    // Unknown place: take a bare query or the words after "in" as the place, so it matches nothing rather than everything
+    const pm = q.trim().match(/\bin\s+([^,$\d]+?)(?:\s+(?:for|under|with|up to|hasta|con|por)\b|$)/i);
+    const bare = /^[\p{L}\s.'-]{2,40}$/u.test(q.trim()) && !/\b(house|casa|condo|apartment|departamento|land|villa|rent|renta)\b/i.test(q) ? q.trim() : null;
+    out.place = (pm ? pm[1] : bare)?.trim() || null;
+  }
   if (/\b(rent|rental|renta|alquiler|lease)\b/.test(t)) out.listingType = 'rent';
   else if (/\b(buy|purchase|for sale|venta|comprar)\b/.test(t)) out.listingType = 'sale';
   if (/\b(house|casa|home)\b/.test(t)) out.type = 'house';
@@ -116,9 +123,10 @@ export async function POST(req: NextRequest) {
   const states = Object.keys(byState);
 
   const system = `You convert a home-search request for Mexico (English or Spanish) into JSON filters. Reply with JSON only, no prose.
-Schema: {"state": string|null, "municipality": string|null, "listingType": "sale"|"rent"|null, "type": one of ${JSON.stringify(TYPES)}|null, "beds": number|null, "baths": number|null, "parking": boolean, "minPrice": number|null, "maxPrice": number|null, "pool": boolean, "ac": boolean, "pets": boolean}
+Schema: {"place": string|null, "state": string|null, "municipality": string|null, "listingType": "sale"|"rent"|null, "type": one of ${JSON.stringify(TYPES)}|null, "beds": number|null, "baths": number|null, "parking": boolean, "minPrice": number|null, "maxPrice": number|null, "pool": boolean, "ac": boolean, "pets": boolean}
 Locations that have listings, as {state: [municipalities]}: ${JSON.stringify(byState)}
 Rules:
+- place: the city, town or state the user named, exactly as they wrote it, even if it is not in the locations below. null if no place is named.
 - state and municipality must match the locations above exactly. If the user names a city, set municipality and its state. If the place is not listed, use null for both.
 - listingType: "rent" for rent, rental, lease, renta, alquiler; "sale" for buy, purchase, for sale, venta, comprar; null if not stated.
 - type: house or casa -> "house"; apartment, flat, departamento -> "apartment"; condo or condominium -> "condo"; null if not stated.
@@ -157,6 +165,12 @@ Rules:
         const m = canon(f.municipality, byState[s]);
         if (m) { state = s; municipality = m; break; }
       }
+    }
+    // A place that is not a known state or municipality (a neighbourhood, a landmark, or somewhere with no listings):
+    // search for it in titles, descriptions, neighbourhoods and addresses. If nothing mentions it, the page shows
+    // "no properties" rather than listings from everywhere.
+    if (!state && !municipality && typeof f.place === 'string' && f.place.trim()) {
+      params.set('q', f.place.trim().slice(0, 60));
     }
     if (state) params.set('state', state);
     if (municipality) params.set('municipality', municipality);

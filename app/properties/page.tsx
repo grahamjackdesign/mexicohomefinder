@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { supabaseServer } from '@/lib/supabase';
 import Header from '@/components/Header';
 import AiSearchPanel from '@/components/AiSearchPanel';
+import { placeOrFilter, cleanPlace } from '@/lib/place-search';
 import PropertiesClient from './PropertiesClient';
 
 // Force dynamic rendering - no caching
@@ -10,6 +11,7 @@ export const dynamic = 'force-dynamic';
 type SearchParams = {
   state?: string;
   municipality?: string;
+  q?: string;
   type?: string;
   listingType?: string;
   minPrice?: string;
@@ -96,6 +98,11 @@ async function getProperties(searchParams: SearchParams) {
     query = query.eq('municipality', searchParams.municipality);
   }
 
+  // Free-text place (from AI search): title, description, neighbourhood, address, location
+  if (searchParams.q && cleanPlace(searchParams.q)) {
+    query = query.or(placeOrFilter(searchParams.q));
+  }
+
   // Listing type: this is the Browse Sales page, so default to sales
   query = query.eq('listing_type', searchParams.listingType || 'sale');
 
@@ -171,14 +178,17 @@ async function getProperties(searchParams: SearchParams) {
   return { properties: propertiesEn, total: count || 0 };
 }
 
-async function getAllMapCoordinates() {
-  const { data } = await supabaseServer
+async function getAllMapCoordinates(q?: string) {
+  let mapQuery = supabaseServer
     .from('properties')
     .select('id, title, title_en, price, price_usd, price_mxn, currency, listing_type, property_category, state, municipality, bedrooms, bathrooms, sqft, neighborhood, images, latitude, longitude, has_pool, has_ac, pets_allowed, parking, featured')
     .eq('status', 'active')
     .eq('show_on_mhf', true)
     .not('latitude', 'is', null)
     .not('longitude', 'is', null);
+
+  if (q && cleanPlace(q)) mapQuery = mapQuery.or(placeOrFilter(q));
+  const { data } = await mapQuery;
 
   return (data || []).map((p: any) => ({
     ...p,
@@ -197,7 +207,7 @@ export default async function PropertiesPage({
   const [{ properties, total }, { states, municipalities }, allMapProperties] = await Promise.all([
     getProperties(params),
     getAvailableLocations(),
-    getAllMapCoordinates(),
+    getAllMapCoordinates(params.q),
   ]);
 
   return (
