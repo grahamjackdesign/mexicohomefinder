@@ -218,6 +218,7 @@ export default async function RentalsPage({
           }
         >
           <RentalsClient
+            key={JSON.stringify(params)}
             initialProperties={properties}
             total={total}
             searchParams={params}
