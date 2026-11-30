@@ -60,7 +60,7 @@ function domainMatch(email: string, website: string): 'match' | 'freemail' | 'mi
 type AccountResult = { status: 'created' | 'existing' | 'failed'; agentUserId?: string; link?: string };
 
 // Creates the login + agent_users profile. The agent proves they own the email by using the set-password link.
-async function createAgentAccount(a: { email: string; name: string; phone: string; company: string }): Promise<AccountResult> {
+async function createAgentAccount(a: { email: string; name: string; phone: string; company: string; lang: 'es' | 'en' }): Promise<AccountResult> {
   if (!supabaseAdmin) return { status: 'failed' };
   try {
     const { data: existing } = await supabaseAdmin.from('agent_users').select('id').ilike('email', a.email).maybeSingle();
@@ -95,13 +95,18 @@ async function createAgentAccount(a: { email: string; name: string; phone: strin
       return { status: 'failed' };
     }
 
+    // Our own welcome page verifies this token itself (no redirect allow-list or PKCE needed).
     const { data: link, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
       type: 'recovery',
       email: a.email,
-      options: { redirectTo: `${SITE}/auth/callback?next=/list-property/reset-password` },
     });
     if (linkErr) console.error('agency account generateLink error:', linkErr);
-    return { status: 'created', agentUserId: agent.id, link: link?.properties?.action_link };
+    const hashed = link?.properties?.hashed_token;
+    return {
+      status: 'created',
+      agentUserId: agent.id,
+      link: hashed ? `${SITE}/list-property/welcome?token_hash=${encodeURIComponent(hashed)}&lang=${a.lang}` : undefined,
+    };
   } catch (e) {
     console.error('agency account error:', e);
     return { status: 'failed' };
@@ -156,6 +161,7 @@ export async function POST(req: NextRequest) {
     name: `${d.firstName} ${d.lastName}`,
     phone: d.phone,
     company: d.agencyName,
+    lang: d.lang,
   });
 
   // New columns come from sql/agency_accounts.sql; if not run yet this just logs.
@@ -192,7 +198,7 @@ export async function POST(req: NextRequest) {
     const access =
       account.status === 'created' && account.link
         ? `<p>${es ? 'Crea tu contraseña para acceder a tu panel:' : 'Set your password to open your dashboard:'}</p>
-<p><a href="${esc(account.link)}">${es ? 'Crear contraseña' : 'Set password'}</a></p>
+<p><a href="${esc(account.link)}">${es ? 'Crear contraseña y entrar' : 'Set password and sign in'}</a></p>
 <p style="color:#666;font-size:13px">${es ? 'Si el botón no funciona, entra a' : 'If the link does not work, go to'} ${SITE}/list-property/forgot-password</p>`
         : account.status === 'existing'
         ? `<p>${es ? 'Ya tienes una cuenta con este correo. Entra aquí:' : 'You already have an account with this email. Log in here:'} <a href="${SITE}/list-property/login">${SITE}/list-property/login</a></p>`
