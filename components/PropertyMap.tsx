@@ -264,7 +264,7 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
 
   return (
     <>
-    <div className="absolute left-3 top-3 z-10 inline-flex rounded-full bg-white p-0.5 text-xs shadow-md" role="group" aria-label="Map price currency">
+    <div className="absolute left-3 top-[calc(0.75rem+44px)] z-10 inline-flex rounded-full bg-white p-0.5 text-xs shadow-md" role="group" aria-label="Map price currency">
       {(['MXN', 'USD'] as const).map((c) => (
         <button
           key={c}
