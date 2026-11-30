@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sparkles, ArrowRight, Loader2 } from 'lucide-react';
 
@@ -27,7 +27,9 @@ export default function AiSearchPanel({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [fetching, setLoading] = useState(false);
+  const [navPending, startNav] = useTransition();
+  const loading = fetching || navPending;
   const [error, setError] = useState('');
   const compact = variant === 'compact';
 
@@ -46,7 +48,8 @@ export default function AiSearchPanel({
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || 'Search failed');
-      router.push(data.url);
+      startNav(() => router.push(data.url));
+      setLoading(false);
     } catch (e: any) {
       setError(e.message || 'Something went wrong. Please try again.');
       setLoading(false);
