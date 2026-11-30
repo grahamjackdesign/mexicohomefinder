@@ -58,6 +58,42 @@ function clusterIcon(count: number, active: boolean): google.maps.Icon {
   };
 }
 
+// Short price label for the map pin, always in USD (monthly for rentals)
+function pinLabel(p: Property): string {
+  const usd: number | null = (p as any).price_usd ?? (p.currency !== 'MXN' ? p.price : null);
+  if (!usd) {
+    if (p.currency === 'MXN' && p.price) return `MX$${p.price >= 1000000 ? (p.price / 1000000).toFixed(1) + 'M' : Math.round(p.price / 1000) + 'k'}`;
+    return '$—';
+  }
+  if (p.listing_type === 'rent') return `$${Math.round(usd).toLocaleString('en-US')}/mo`;
+  if (usd >= 1000000) {
+    const m = (usd / 1000000).toFixed(usd >= 10000000 ? 0 : 2);
+    return `$${m.includes('.') ? m.replace(/\.?0+$/, '') : m}M`;
+  }
+  if (usd >= 1000) return `$${Math.round(usd / 1000)}k`;
+  return `$${Math.round(usd)}`;
+}
+
+function priceIcon(label: string, on: boolean): google.maps.Icon {
+  const w = Math.round(label.length * 8 + 26);
+  const h = 28;
+  const tail = 7;
+  const fill = on ? '#2b2a28' : '#ffffff';
+  const text = on ? '#ffffff' : '#2b2a28';
+  const stroke = on ? '#ffffff' : '#3a3835';
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h + tail + 2}" viewBox="0 0 ${w} ${h + tail + 2}">` +
+    `<path d="M${w / 2 - 6} ${h - 0.5} L${w / 2} ${h + tail} L${w / 2 + 6} ${h - 0.5} Z" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="${(h - 2) / 2}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>` +
+    `<rect x="${w / 2 - 5}" y="${h - 3}" width="10" height="3" fill="${fill}"/>` +
+    `<text x="${w / 2}" y="${h / 2 + 4.5}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="${text}">${label.replace(/&/g, '&amp;')}</text></svg>`;
+  return {
+    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg),
+    scaledSize: new google.maps.Size(w, h + tail + 2),
+    anchor: new google.maps.Point(w / 2, h + tail),
+  };
+}
+
 export default function PropertyMap({ properties, hoveredProperty }: Props) {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [map, setMap] = useState<google.maps.Map | null>(null);
@@ -265,19 +301,8 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
             key={property.id}
             position={pos}
             onClick={() => setSelectedProperty(property)}
-            icon={{
-              url: property.listing_type === 'rent' ? '/MHF_pin_rent.png' : '/MHF_pin_sale.png',
-              scaledSize: new google.maps.Size(
-                isHovered || isSelected ? 55 : 40,
-                isHovered || isSelected ? 56 : 41
-              ),
-              anchor: new google.maps.Point(
-                isHovered || isSelected ? 27.5 : 20,
-                isHovered || isSelected ? 56 : 41
-              ),
-            }}
-            opacity={isHovered || isSelected ? 1 : 0.85}
-            animation={isSelected ? google.maps.Animation.BOUNCE : undefined}
+            icon={priceIcon(pinLabel(property), isHovered || isSelected)}
+            title={property.title}
             zIndex={isHovered || isSelected ? 1000 : 1}
           />
         );
@@ -291,7 +316,7 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
             position={jitter(selectedProperty)}
             onCloseClick={() => setSelectedProperty(null)}
             options={{
-              pixelOffset: new google.maps.Size(0, -48),
+              pixelOffset: new google.maps.Size(0, -38),
             }}
           >
             <Link
