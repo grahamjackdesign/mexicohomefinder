@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Home, Mail, Lock, ArrowLeft, Eye, EyeOff, Globe } from 'lucide-react';
+import { ADMIN_EMAIL } from '@/lib/admin-email';
 import { supabase } from '@/lib/supabase';
 
 const content = {
@@ -88,7 +89,8 @@ export default function LoginPage() {
       });
       if (error) throw error;
       if (data.session) {
-        router.push('/list-property/dashboard');
+        // The site admin goes straight to the admin panel; everyone else to their dashboard
+        router.push(data.user?.email?.toLowerCase() === ADMIN_EMAIL ? '/admin/properties' : '/list-property/dashboard');
       }
     } catch (err: any) {
       setError(t.invalidCredentials);

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { ADMIN_EMAIL } from '@/lib/admin-email'
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -69,5 +70,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(`${origin}/list-property/onboarding`)
   }
 
-  return NextResponse.redirect(`${origin}/list-property/dashboard`)
+  return NextResponse.redirect(
+    `${origin}${user.email?.toLowerCase() === ADMIN_EMAIL ? '/admin/properties' : '/list-property/dashboard'}`
+  )
 }
