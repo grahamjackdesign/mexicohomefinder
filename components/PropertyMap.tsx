@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, useMemo, useEffect } from 'react';
+import { useCallback, useState, useMemo, useEffect, useRef } from 'react';
 import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF } from '@react-google-maps/api';
 import { Property } from '@/lib/supabase';
 import Link from 'next/link';
@@ -37,9 +37,32 @@ const mapOptions: google.maps.MapOptions = {
   ],
 };
 
+// Clustering: nearby properties are grouped into a circle showing how many there are.
+const CELL_PX = 64;        // size of the grouping grid, in screen pixels
+const SPLIT_ZOOM = 16;     // from this zoom, every property gets its own pin
+
+type Cluster = { key: string; lat: number; lng: number; items: Property[] };
+
+function clusterIcon(count: number, active: boolean): google.maps.Icon {
+  const size = (count < 10 ? 40 : count < 100 ? 48 : 56) + (active ? 8 : 0);
+  const r = size / 2;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+    `<circle cx="${r}" cy="${r}" r="${r - 1}" fill="#3a3835" fill-opacity="0.22"/>` +
+    `<circle cx="${r}" cy="${r}" r="${r - 6}" fill="#3a3835" stroke="#ffffff" stroke-width="2.5"/></svg>`;
+  return {
+    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg),
+    scaledSize: new google.maps.Size(size, size),
+    anchor: new google.maps.Point(r, r),
+    labelOrigin: new google.maps.Point(r, r),
+  };
+}
+
 export default function PropertyMap({ properties, hoveredProperty }: Props) {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [map, setMap] = useState<google.maps.Map | null>(null);
+  const mapRef = useRef<google.maps.Map | null>(null);
+  const [zoom, setZoom] = useState(0);
 
   const { isLoaded, loadError } = useJsApiLoader({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
@@ -61,6 +84,7 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
 
   const onLoad = useCallback(
     (map: google.maps.Map) => {
+      mapRef.current = map;
       setMap(map);
 
       // Fit bounds to show all markers
@@ -112,6 +136,70 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
     }
   }, [map, properties]);
 
+  // Group properties by screen position at the current zoom
+  const { clusters, singles } = useMemo(() => {
+    const withCoords = properties.filter((p) => p.latitude && p.longitude);
+    const proj = map?.getProjection();
+    if (!map || !proj || !zoom || zoom >= SPLIT_ZOOM) {
+      return { clusters: [] as Cluster[], singles: withCoords };
+    }
+    const scale = Math.pow(2, zoom);
+    const cells = new Map<string, Property[]>();
+    for (const p of withCoords) {
+      const pt = proj.fromLatLngToPoint(new google.maps.LatLng(p.latitude!, p.longitude!));
+      if (!pt) continue;
+      const key = `${Math.floor((pt.x * scale) / CELL_PX)}:${Math.floor((pt.y * scale) / CELL_PX)}`;
+      const list = cells.get(key);
+      if (list) list.push(p);
+      else cells.set(key, [p]);
+    }
+    const cl: Cluster[] = [];
+    const sg: Property[] = [];
+    cells.forEach((items, key) => {
+      if (items.length === 1) return void sg.push(items[0]);
+      const lat = items.reduce((a, p) => a + p.latitude!, 0) / items.length;
+      const lng = items.reduce((a, p) => a + p.longitude!, 0) / items.length;
+      cl.push({ key, lat, lng, items });
+    });
+    return { clusters: cl, singles: sg };
+  }, [properties, map, zoom]);
+
+  // Properties that share exactly the same spot get a tiny offset so their pins can be told apart
+  const jitter = useCallback(
+    (p: Property) => {
+      const lat = p.latitude!;
+      const lng = p.longitude!;
+      const same = properties.filter((q) => q.latitude === lat && q.longitude === lng);
+      if (same.length < 2) return { lat, lng };
+      const i = same.findIndex((q) => q.id === p.id);
+      const angle = (i / same.length) * Math.PI * 2;
+      const d = 0.00012; // roughly 13 m
+      return { lat: lat + Math.sin(angle) * d, lng: lng + Math.cos(angle) * d };
+    },
+    [properties]
+  );
+
+  // Close the pop-up if its property gets grouped into a cluster after zooming out
+  useEffect(() => {
+    if (selectedProperty && !singles.some((p) => p.id === selectedProperty.id)) setSelectedProperty(null);
+  }, [singles, selectedProperty]);
+
+  const zoomToCluster = (c: Cluster) => {
+    const m = mapRef.current;
+    if (!m) return;
+    const bounds = new google.maps.LatLngBounds();
+    c.items.forEach((p) => bounds.extend({ lat: p.latitude!, lng: p.longitude! }));
+    const ne = bounds.getNorthEast();
+    const sw = bounds.getSouthWest();
+    const tiny = Math.abs(ne.lat() - sw.lat()) < 0.0003 && Math.abs(ne.lng() - sw.lng()) < 0.0003;
+    if (tiny) {
+      m.panTo({ lat: c.lat, lng: c.lng });
+      m.setZoom(SPLIT_ZOOM + 1);
+    } else {
+      m.fitBounds(bounds, 90);
+    }
+  };
+
   const formatPrice = (price: number, currency?: string) => {
     const currencyLabel = currency === 'MXN' ? 'MXN' : 'USD';
     if (price >= 1000000) {
@@ -144,10 +232,30 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
       center={center}
       zoom={12}
       onLoad={onLoad}
+      onIdle={() => {
+        const m = mapRef.current;
+        if (m) setZoom(m.getZoom() || 0);
+      }}
       options={mapOptions}
     >
-      {properties.map((property) => {
+      {clusters.map((c) => {
+        const active = !!hoveredProperty && c.items.some((p) => p.id === hoveredProperty.id);
+        return (
+          <MarkerF
+            key={`cluster-${c.key}-${c.items.length}`}
+            position={{ lat: c.lat, lng: c.lng }}
+            onClick={() => zoomToCluster(c)}
+            icon={clusterIcon(c.items.length, active)}
+            label={{ text: String(c.items.length), color: '#ffffff', fontSize: '14px', fontWeight: '600' }}
+            title={`${c.items.length} properties: click to zoom in`}
+            zIndex={500}
+          />
+        );
+      })}
+
+      {singles.map((property) => {
         if (!property.latitude || !property.longitude) return null;
+        const pos = jitter(property);
 
         const isHovered = hoveredProperty?.id === property.id;
         const isSelected = selectedProperty?.id === property.id;
@@ -155,10 +263,7 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
         return (
           <MarkerF
             key={property.id}
-            position={{
-              lat: property.latitude,
-              lng: property.longitude,
-            }}
+            position={pos}
             onClick={() => setSelectedProperty(property)}
             icon={{
               url: property.listing_type === 'rent' ? '/MHF_pin_rent.png' : '/MHF_pin_sale.png',
@@ -183,10 +288,7 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
         selectedProperty.latitude &&
         selectedProperty.longitude && (
           <InfoWindowF
-            position={{
-              lat: selectedProperty.latitude,
-              lng: selectedProperty.longitude,
-            }}
+            position={jitter(selectedProperty)}
             onCloseClick={() => setSelectedProperty(null)}
             options={{
               pixelOffset: new google.maps.Size(0, -48),
