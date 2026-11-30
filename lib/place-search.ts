@@ -6,18 +6,22 @@ export function cleanPlace(q: string): string {
   return q.normalize('NFC').replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 }
 
-// Vowels become single-character wildcards so "merida" also matches "Mérida" (ilike ignores case, not accents).
+// Accent-insensitive regex for the place: each vowel (and n) also accepts its accented forms, so "merida" matches
+// "Mérida" and "indigo" matches "Indigo", but nothing looser. (Turning vowels into "any character" wildcards made
+// "indigo" match "and g..." in ordinary descriptions.) cleanPlace leaves only letters, digits, spaces and hyphens,
+// so the result is safe to use in a PostgREST filter.
 function pattern(q: string): string {
-  const t = cleanPlace(q)
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[aeiou]/gi, '_');
-  return `*${t}*`;
+  const t = cleanPlace(q).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const classes: Record<string, string> = {
+    a: '[aáàâäãå]', e: '[eéèêë]', i: '[iíìîï]', o: '[oóòôöõ]', u: '[uúùûü]', n: '[nñ]',
+  };
+  return t.replace(/[aeioun]/gi, (c) => classes[c.toLowerCase()]);
 }
 
 export const PLACE_FIELDS = ['title', 'title_en', 'description', 'description_en', 'neighborhood', 'address', 'municipality', 'state'];
 
-// Value for supabase .or(...): any of the fields contains the place.
+// Value for supabase .or(...): any of the fields contains the place (case- and accent-insensitive regex match).
 export function placeOrFilter(q: string): string {
   const p = pattern(q);
-  return PLACE_FIELDS.map((f) => `${f}.ilike.${p}`).join(',');
+  return PLACE_FIELDS.map((f) => `${f}.imatch.${p}`).join(',');
 }
