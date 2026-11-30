@@ -74,7 +74,8 @@ export default function OnboardingPage() {
         .insert({
           user_id: session.user.id,
           email: session.user.email,
-          full_name: session.user.user_metadata?.full_name || '',
+          name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email,
+          source: 'mhf',
           role: 'public',
         })
         .select('id')

@@ -121,8 +121,8 @@ export default function DashboardLandingPage() {
         .single();
 
       if (agentError || !agentUserData) {
-        // No agent_user row yet — could happen if registration didn't complete
-        router.push('/list-property/login');
+        // Signed in but no agent profile yet: finish setting it up instead of bouncing back to login
+        router.push('/list-property/onboarding');
         return;
       }
 
