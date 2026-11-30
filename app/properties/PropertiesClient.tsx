@@ -128,7 +128,7 @@ export default function PropertiesClient({
   const router = useRouter();
   const urlSearchParams = useSearchParams();
   
-  const [properties] = useState<Property[]>(initialProperties);
+  const properties = initialProperties;
   const [hoveredProperty, setHoveredProperty] = useState<Property | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<'split' | 'list' | 'map'>('split');

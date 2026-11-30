@@ -213,7 +213,6 @@ export default async function PropertiesPage({
           }
         >
           <PropertiesClient
-            key={JSON.stringify(params)}
             initialProperties={properties}
             total={total}
             searchParams={params}
