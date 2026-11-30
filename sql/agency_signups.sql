@@ -14,7 +14,10 @@ create table if not exists public.agency_signups (
   ip_hash text,
   user_agent text,
   utm jsonb,
-  status text not null default 'new'   -- new | contacted | imported | declined
+  status text not null default 'new',  -- new | contacted | imported | declined
+  company_name text,
+  agent_user_id uuid,
+  account_status text                  -- created | existing | failed
 );
 create index if not exists agency_signups_email_idx on public.agency_signups (lower(email));
 alter table public.agency_signups enable row level security;

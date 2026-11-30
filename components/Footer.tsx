@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Facebook, Instagram, Youtube } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -89,22 +88,6 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="#"
-                  className="text-sm transition-colors hover:underline hover:text-white text-white/70"
-                >
-                  Legal Information
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="#"
-                  className="text-sm transition-colors hover:underline hover:text-white text-white/70"
-                >
-                  Market Reports
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/blog"
                   className="text-sm transition-colors hover:underline hover:text-white text-white/70"
                 >
@@ -161,29 +144,6 @@ export default function Footer() {
           <p className="text-sm text-white/50">
             © {new Date().getFullYear()} MexicoHomeFinder. All rights reserved.
           </p>
-          <div className="flex items-center gap-3">
-            <a
-              href="#"
-              className="w-10 h-10 bg-white/10 hover:bg-[var(--brand-accent)] rounded-lg flex items-center justify-center transition-all hover:shadow-lg"
-              aria-label="Facebook"
-            >
-              <Facebook className="w-5 h-5 text-white" />
-            </a>
-            <a
-              href="#"
-              className="w-10 h-10 bg-white/10 hover:bg-[var(--brand-accent)] rounded-lg flex items-center justify-center transition-all hover:shadow-lg"
-              aria-label="Instagram"
-            >
-              <Instagram className="w-5 h-5 text-white" />
-            </a>
-            <a
-              href="#"
-              className="w-10 h-10 bg-white/10 hover:bg-[var(--brand-accent)] rounded-lg flex items-center justify-center transition-all hover:shadow-lg"
-              aria-label="YouTube"
-            >
-              <Youtube className="w-5 h-5 text-white" />
-            </a>
-          </div>
         </div>
       </div>
     </footer>

@@ -61,7 +61,7 @@ export const copy = {
     formTitle: 'Empieza hoy',
     formSub: 'Déjanos tus datos y nos encargamos del resto.',
     f: {
-      first: 'Nombre', last: 'Apellido', email: 'Correo electrónico', phone: 'Teléfono / WhatsApp',
+      agency: 'Nombre de tu agencia', first: 'Nombre', last: 'Apellido', email: 'Correo electrónico', phone: 'Teléfono / WhatsApp',
       url: 'Sitio web de tu agencia', urlPh: 'www.tuagencia.com',
       consent: 'Autorizo a Mexico Home Finder a copiar las propiedades publicadas en el sitio web indicado —incluyendo fotografías, descripciones y precios— y a publicarlas en MexicoHomeFinder.com. Confirmo que tengo facultades para dar esta autorización en nombre de mi agencia y que cuento con los derechos sobre ese contenido.',
       terms: 'Ver Términos y Condiciones', privacy: 'Aviso de Privacidad',
@@ -72,7 +72,7 @@ export const copy = {
       consent: 'Debes aceptar la autorización para continuar.', generic: 'Algo salió mal. Inténtalo de nuevo.',
       rate: 'Demasiados intentos. Espera un minuto.',
     },
-    ok: { t: '¡Gracias!', d: 'Recibimos tu solicitud. Te escribiremos pronto para confirmar que tus propiedades ya están en línea.' },
+    ok: { t: '¡Gracias!', d: 'Recibimos tu solicitud. Te enviamos un correo para que crees tu contraseña y accedas a tu panel, donde verás tus propiedades antes de que se publiquen.' },
     faqTitle: 'Preguntas frecuentes',
     faq: [
       { q: '¿De verdad es gratis?', a: 'Sí. Publicar tus propiedades es gratis durante 6 meses.' },
@@ -142,7 +142,7 @@ export const copy = {
     formTitle: 'Start today',
     formSub: 'Leave your details and we’ll take care of the rest.',
     f: {
-      first: 'First name', last: 'Last name', email: 'Email', phone: 'Phone / WhatsApp',
+      agency: 'Your agency name', first: 'First name', last: 'Last name', email: 'Email', phone: 'Phone / WhatsApp',
       url: 'Your agency website', urlPh: 'www.youragency.com',
       consent: 'I authorise Mexico Home Finder to copy the properties published on the website above — including photographs, descriptions and prices — and to publish them on MexicoHomeFinder.com. I confirm I have the authority to give this permission on behalf of my agency and that I hold the rights to that content.',
       terms: 'View Terms and Conditions', privacy: 'Privacy Notice',
@@ -153,7 +153,7 @@ export const copy = {
       consent: 'You must tick the authorisation to continue.', generic: 'Something went wrong. Please try again.',
       rate: 'Too many attempts. Please wait a minute.',
     },
-    ok: { t: 'Thank you!', d: 'We’ve received your request. We’ll be in touch shortly to confirm your listings are live.' },
+    ok: { t: 'Thank you!', d: 'We’ve received your request. We’ve emailed you a link to set your password and open your dashboard, where you’ll see your properties before they go live.' },
     faqTitle: 'Frequently asked questions',
     faq: [
       { q: 'Is it really free?', a: 'Yes. Listing your properties is free for 6 months.' },

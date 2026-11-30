@@ -15,7 +15,7 @@ export default function AgenciasClient() {
   const lang: Lang = locale === 'en' ? 'en' : 'es';
   const c = copy[lang];
 
-  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', website: '', company: '' });
+  const [form, setForm] = useState({ agencyName: '', firstName: '', lastName: '', email: '', phone: '', website: '', company: '' });
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
@@ -37,7 +37,7 @@ export default function AgenciasClient() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!form.firstName.trim() || !form.lastName.trim() || !form.email.trim() || !form.phone.trim() || !form.website.trim()) {
+    if (!form.agencyName.trim() || !form.firstName.trim() || !form.lastName.trim() || !form.email.trim() || !form.phone.trim() || !form.website.trim()) {
       return setError(c.err.required);
     }
     if (!consent) return setError(c.err.consent);
@@ -266,6 +266,7 @@ export default function AgenciasClient() {
               </div>
             ) : (
               <form onSubmit={submit} className="space-y-4" noValidate>
+                <input className={input} type="text" placeholder={c.f.agency} aria-label={c.f.agency} value={form.agencyName} onChange={set('agencyName')} autoComplete="organization" required />
                 <div className="grid sm:grid-cols-2 gap-4">
                   <input className={input} placeholder={c.f.first} aria-label={c.f.first} value={form.firstName} onChange={set('firstName')} autoComplete="given-name" />
                   <input className={input} placeholder={c.f.last} aria-label={c.f.last} value={form.lastName} onChange={set('lastName')} autoComplete="family-name" />
