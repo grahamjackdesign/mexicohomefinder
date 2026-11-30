@@ -14,6 +14,7 @@ type Draft = {
 type Signup = { id: string; agent_user_id?: string; company_name?: string; first_name: string; last_name: string; email: string; website_url: string; status: string };
 type UrlRow = { url: string; imported: boolean };
 type LogLine = { ok: boolean; text: string };
+type EbItem = { id: string; title: string; type: string; operation: string; price: string; location: string; imported: boolean };
 
 const input = 'w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm';
 const btn = 'px-4 py-2 rounded-lg text-sm font-medium transition disabled:opacity-50';
@@ -43,6 +44,12 @@ export default function AgencyImportDetail() {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [log, setLog] = useState<LogLine[]>([]);
   const stop = useRef(false);
+
+  // EasyBroker
+  const [ebKey, setEbKey] = useState('');
+  const [ebItems, setEbItems] = useState<EbItem[]>([]);
+  const [ebPicked, setEbPicked] = useState<Set<string>>(new Set());
+  const [ebLoading, setEbLoading] = useState(false);
 
   const load = useCallback(async () => {
     const { res, data } = await api(`/api/admin/import/drafts?signupId=${id}`);
@@ -80,6 +87,36 @@ export default function AgencyImportDetail() {
     }
     setImporting(false);
     if (okCount > 0) await post('/api/admin/import/manage', { action: 'finish', signupId: id });
+    load();
+  };
+
+  const ebList = async () => {
+    setEbLoading(true); setError(''); setEbItems([]);
+    const { res, data } = await post('/api/admin/import/easybroker', { signupId: id, apiKey: ebKey, action: 'list' });
+    setEbLoading(false);
+    if (!res.ok) return setError(data.error || 'EasyBroker request failed');
+    setEbItems(data.items);
+    setEbPicked(new Set(data.items.filter((i: EbItem) => !i.imported).map((i: EbItem) => i.id)));
+  };
+
+  const ebImport = async () => {
+    const list = Array.from(ebPicked);
+    stop.current = false;
+    setImporting(true); setLog([]); setProgress({ done: 0, total: list.length });
+    let okCount = 0;
+    for (let i = 0; i < list.length; i++) {
+      if (stop.current) break;
+      const { res, data } = await post('/api/admin/import/easybroker', { signupId: id, apiKey: ebKey, action: 'import', id: list[i] });
+      if (res.ok && data.skipped) setLog((l) => [...l, { ok: true, text: `Already imported: ${list[i]}` }]);
+      else if (res.ok) {
+        okCount++;
+        setLog((l) => [...l, { ok: true, text: `${data.title} (${data.photos} photos)${data.warnings?.length ? ' ⚠ ' + data.warnings.join(' ') : ''}` }]);
+      } else setLog((l) => [...l, { ok: false, text: `${list[i]}: ${data.error || 'failed'}` }]);
+      setProgress({ done: i + 1, total: list.length });
+    }
+    setImporting(false);
+    if (okCount > 0) await post('/api/admin/import/manage', { action: 'finish', signupId: id });
+    setEbItems((items) => items.map((it) => (list.includes(it.id) ? { ...it, imported: true } : it)));
     load();
   };
 
@@ -173,6 +210,46 @@ export default function AgencyImportDetail() {
           )}
         </div>
 
+        {/* EasyBroker */}
+        <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
+          <div>
+            <h2 className="font-semibold text-gray-900">Or import from EasyBroker</h2>
+            <p className="text-sm text-gray-500 mt-1">For agencies whose website loads its listings with JavaScript. Use the agency’s EasyBroker API key (production). It is used for this session only and is never saved.</p>
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <input type="password" autoComplete="off" value={ebKey} onChange={(e) => setEbKey(e.target.value)} placeholder="EasyBroker API key" className={`${input} flex-1 min-w-[16rem]`} />
+            <button onClick={ebList} disabled={ebLoading || importing || ebKey.trim().length < 10 || !signup?.agent_user_id} className={`${btn} bg-gray-900 text-white`}>
+              {ebLoading ? 'Loading…' : ebItems.length ? 'Reload' : 'Load listings'}
+            </button>
+          </div>
+          {ebItems.length > 0 && (
+            <>
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <p className="text-sm text-gray-700">{ebPicked.size} of {ebItems.length} selected</p>
+                <div className="flex gap-3 text-sm">
+                  <button className="underline text-gray-600" onClick={() => setEbPicked(new Set(ebItems.map((i) => i.id)))}>Select all</button>
+                  <button className="underline text-gray-600" onClick={() => setEbPicked(new Set())}>None</button>
+                </div>
+              </div>
+              <div className="max-h-64 overflow-y-auto border border-gray-200 rounded-lg divide-y divide-gray-100">
+                {ebItems.map((i) => (
+                  <label key={i.id} className="flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-gray-50">
+                    <input type="checkbox" checked={ebPicked.has(i.id)} onChange={() => setEbPicked(toggle(ebPicked, i.id))} />
+                    <span className="truncate flex-1">{i.title} <span className="text-gray-400">· {i.location} · {i.price}</span></span>
+                    {i.imported && <span className="text-xs text-green-700 bg-green-100 px-2 py-0.5 rounded-full">imported</span>}
+                  </label>
+                ))}
+              </div>
+              <div className="flex items-center gap-3 justify-end">
+                {importing && <button onClick={() => { stop.current = true; }} className={`${btn} border border-gray-300`}>Stop</button>}
+                <button onClick={ebImport} disabled={importing || ebPicked.size === 0} className={`${btn} bg-gray-900 text-white`}>
+                  {importing ? `Importing ${progress.done}/${progress.total}…` : `Import ${ebPicked.size} as drafts`}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+
         {/* Step 3 */}
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
@@ -239,7 +316,7 @@ export default function AgencyImportDetail() {
                       {imgs.length === 0 && <p className="text-sm text-red-600">No photos</p>}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      {d.source_url && <a href={d.source_url} target="_blank" rel="noreferrer" className="text-blue-600 underline mr-auto truncate max-w-xs">Source page</a>}
+                      {d.source_url?.startsWith('http') && <a href={d.source_url} target="_blank" rel="noreferrer" className="text-blue-600 underline mr-auto truncate max-w-xs">Source page</a>}
                       {dirty && <button onClick={() => save(d)} className={`${btn} bg-gray-900 text-white`}>Save changes</button>}
                       {!d.show_on_mhf ? (
                         <button onClick={() => act('publish', [d.id])} className={`${btn} bg-green-600 text-white`}>Publish</button>

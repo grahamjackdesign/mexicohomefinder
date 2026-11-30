@@ -131,7 +131,14 @@ photoIndexes = indexes (from the IMAGES list) of the photos of THIS property onl
   const user = `${text}\n\nIMAGES:\n${imgs.map((u, i) => `${i}\t${u}`).join('\n')}`;
 
   const x = await askClaudeJson<Extracted>(system, user, 2500);
-  if (!x.isListing) throw new Error('Not a single-property page');
+  if (!x.isListing) {
+    const js = /loading (the )?(property|listing)|loading\.\.\./i.test(text) || warnings.length > 0;
+    throw new Error(
+      js
+        ? 'This page loads its listing with JavaScript, so the importer cannot read it (it only sees an empty page). Try the site\'s EasyBroker/API feed instead.'
+        : 'Not a single-property page'
+    );
+  }
   if (!x.title) throw new Error('No title found');
 
   const state = canon(x.state, states);
