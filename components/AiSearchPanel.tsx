@@ -9,13 +9,22 @@ import { Sparkles, ArrowRight, Loader2 } from 'lucide-react';
 const FLAG_ON = process.env.NEXT_PUBLIC_AI_SEARCH_ENABLED === 'true';
 const IS_DEV = process.env.NODE_ENV !== 'production';
 
+const RENT_PLACEHOLDER = 'e.g. 3 bedroom apartment in Tulum for under $1,000 a month';
+const SALE_PLACEHOLDER = 'e.g. 3 bedroom house with a pool in Mérida, under $500,000';
+
 const EXAMPLES = [
   'A colonial home in San Miguel de Allende with a courtyard and rooftop terrace',
   'Contemporary house with a pool in Puerto Vallarta, $750,000 to $1,500,000',
   'Two-bedroom condo in Playa del Carmen under $400,000',
 ];
 
-export default function AiSearchPanel({ variant = 'section' }: { variant?: 'section' | 'compact' }) {
+export default function AiSearchPanel({
+  variant = 'section',
+  listing = 'sale',
+}: {
+  variant?: 'section' | 'compact';
+  listing?: 'sale' | 'rent';
+}) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -58,8 +67,8 @@ export default function AiSearchPanel({ variant = 'section' }: { variant?: 'sect
           Describe your dream home
         </h2>
         <p className={`text-[var(--brand-muted)] leading-relaxed max-w-2xl mx-auto ${compact ? 'mt-2 mb-6 text-base' : 'mt-4 mb-8 text-lg'}`}>
-          Tell us in your own words: the style you love, your budget, how close to the Jardín. We will shortlist homes
-          that fit.
+          Tell us in your own words: where, how many bedrooms, your budget and anything you need, like parking or pets. We
+          will shortlist homes that fit.
         </p>
 
         <form
@@ -76,7 +85,7 @@ export default function AiSearchPanel({ variant = 'section' }: { variant?: 'sect
                 onChange={(e) => setQuery(e.target.value)}
                 maxLength={300}
                 aria-label="Describe the home you are looking for"
-                placeholder="e.g. Colonial home with a courtyard, under $600,000, a short walk to the Jardín"
+                placeholder={listing === 'rent' ? RENT_PLACEHOLDER : SALE_PLACEHOLDER}
                 className="flex-1 min-w-0 bg-transparent px-3 sm:px-2 py-3 text-base outline-none placeholder:text-[var(--brand-muted)]/70"
               />
               <button
