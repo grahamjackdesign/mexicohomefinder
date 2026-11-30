@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Lock, Eye, EyeOff, AlertCircle, Home } from 'lucide-react';
+import { Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 const content = {
@@ -98,18 +98,14 @@ function Welcome() {
   };
 
   const field =
-    'w-full pl-10 pr-12 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors';
+    'w-full pl-10 pr-12 py-3 border border-[var(--brand-line)] bg-[var(--brand-bg)] rounded-full focus:outline-none focus:border-[var(--brand-ink)] transition-colors';
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-accent)' }}>
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-        <div className="px-6 py-5" style={{ backgroundColor: '#1B2B4B' }}>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center">
-              <Home className="w-5 h-5" style={{ color: 'var(--brand-accent)' }} />
-            </div>
-            <h1 className="text-lg font-bold text-white">{t.title}</h1>
-          </div>
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--brand-bg)' }}>
+      <div className="bg-white rounded-[var(--radius-panel)] shadow-xl border border-[var(--brand-line)] max-w-md w-full overflow-hidden">
+        <div className="px-6 py-6" style={{ backgroundColor: 'var(--brand-accent)' }}>
+          <img src="/logo-white.svg" alt="Mexico Home Finder" className="h-9 w-auto mb-4" />
+          <h1 className="text-lg font-light text-white">{t.title}</h1>
         </div>
 
         <div className="p-6">
@@ -128,7 +124,7 @@ function Welcome() {
               <p className="text-gray-600 mb-6">{t.expired}</p>
               <Link
                 href="/list-property/forgot-password"
-                className="inline-block px-6 py-2.5 text-white font-semibold rounded-xl"
+                className="inline-block px-6 py-2.5 text-white font-semibold rounded-full"
                 style={{ backgroundColor: 'var(--brand-accent)' }}
               >
                 {t.requestNew}
@@ -139,8 +135,8 @@ function Welcome() {
           {state === 'ready' && (
             <form onSubmit={submit} className="space-y-4">
               <div>
-                <h2 className="text-xl font-bold" style={{ color: '#1B2B4B' }}>{t.welcome(name)}</h2>
-                <p className="text-gray-600 text-sm mt-1">{t.subtitle}</p>
+                <h2 className="text-xl font-light" style={{ color: 'var(--brand-ink)' }}>{t.welcome(name)}</h2>
+                <p className="text-[var(--brand-muted)] text-sm mt-1">{t.subtitle}</p>
               </div>
               {error && (
                 <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg flex items-center gap-2" role="alert">
@@ -168,7 +164,7 @@ function Welcome() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-3 text-white font-semibold rounded-xl flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 text-white font-semibold rounded-full flex items-center justify-center gap-2 disabled:opacity-50"
                 style={{ backgroundColor: 'var(--brand-accent)' }}
               >
                 {busy ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : t.button}

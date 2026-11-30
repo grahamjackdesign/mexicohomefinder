@@ -109,7 +109,7 @@ export default function AdminPropertiesPage() {
 
   const checkAdminAndLoad = async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session || session.user.email !== 'jack@brokerlink.mx') {
+    if (!session || session.user.email?.toLowerCase() !== 'jack@mexicohomefinder.com') {
       router.push('/');
       return;
     }
@@ -539,6 +539,9 @@ export default function AdminPropertiesPage() {
               <span className="text-sm font-medium text-gray-500 border-l border-gray-200 pl-3">
                 Admin — Properties
               </span>
+              <Link href="/admin/agency-imports" className="text-sm text-blue-600 underline pl-2">
+                Agency imports
+              </Link>
             </div>
             <div className="flex items-center gap-4">
               <span className="text-sm text-gray-500">

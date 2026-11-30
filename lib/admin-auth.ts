@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 
 // Emails allowed to use admin API routes. Override with ADMIN_EMAILS (comma-separated).
-const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || 'jack@brokerlink.mx')
+const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || 'jack@mexicohomefinder.com')
   .split(',')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);

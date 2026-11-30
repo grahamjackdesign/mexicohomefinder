@@ -18,6 +18,8 @@ const copy = {
     noListingsYet: 'No listings yet',
     noListingsDesc: 'Get started by listing your first property.',
     unlimitedNote: 'Enjoy unlimited listings on Mexico Home Finder — completely free.',
+    importNote: 'You have given us permission to replicate the listings from your own website. Once that is done, they will appear here for you to see before they go live. Alternatively, you can enter listings yourself by clicking "List a property" below.',
+    importedNote: 'We have copied the listings from your website. Review them below: they will go live once our team approves them. You can also add more listings yourself with "List a property".',
     status: {
       draft: 'Draft',
       pending: 'Under review',
@@ -47,6 +49,8 @@ const copy = {
     noListingsYet: 'Sin publicaciones aún',
     noListingsDesc: 'Comienza publicando tu primera propiedad.',
     unlimitedNote: 'Disfruta publicaciones ilimitadas en Mexico Home Finder — completamente gratis.',
+    importNote: 'Nos has autorizado a replicar las propiedades de tu propio sitio web. Cuando esté listo, aparecerán aquí para que las revises antes de que se publiquen. También puedes publicar propiedades tú mismo con el botón "Publicar una propiedad" que ves abajo.',
+    importedNote: 'Ya copiamos las propiedades de tu sitio web. Revísalas abajo: se publicarán cuando nuestro equipo las apruebe. También puedes agregar más con "Publicar una propiedad".',
     status: {
       draft: 'Borrador',
       pending: 'En revisión',
@@ -91,6 +95,8 @@ export default function DashboardLandingPage() {
   const [agentUser, setAgentUser] = useState<AgentUser | null>(null);
   const [properties, setProperties] = useState<PropertyData[]>([]);
   const [lang, setLang] = useState<'en' | 'es'>('en');
+  const [importConsent, setImportConsent] = useState(false);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
 
   const c = copy[lang];
 
@@ -121,6 +127,14 @@ export default function DashboardLandingPage() {
       }
 
       setAgentUser(agentUserData);
+
+      fetch('/api/agent/import-status', { headers: { Authorization: `Bearer ${session.access_token}` } })
+        .then((r) => r.json())
+        .then((d) => {
+          setImportConsent(!!d.consent);
+          setImportStatus(d.status ?? null);
+        })
+        .catch(() => {});
 
       // Get their properties
       const { data: propertiesData } = await supabase
@@ -224,6 +238,16 @@ export default function DashboardLandingPage() {
           <h1 className="text-2xl font-bold text-gray-900">{c.welcome}</h1>
           <p className="text-gray-500 mt-1">{c.welcomeSub}</p>
         </div>
+
+        {/* Import authorisation note (agents who signed up via /agencias) */}
+        {importConsent && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 flex items-start gap-3">
+            <Clock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-gray-700 leading-relaxed">
+              {importStatus === 'imported' ? c.importedNote : c.importNote}
+            </p>
+          </div>
+        )}
 
         {/* Unlimited note */}
         <div className="bg-white rounded-xl border border-gray-200 px-5 py-3 flex items-center gap-3">
