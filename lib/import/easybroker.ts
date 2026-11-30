@@ -14,7 +14,7 @@ async function eb(key: string, path: string): Promise<any> {
   return res.json();
 }
 
-export type EbListItem = { id: string; title: string; type: string; operation: string; price: string; location: string; url: string | null };
+export type EbListItem = { id: string; title: string; type: string; operation: string; price: string; location: string };
 
 // All published listings in the account (paged, 50 at a time, capped at 2,000).
 export async function listEasyBroker(key: string): Promise<EbListItem[]> {
