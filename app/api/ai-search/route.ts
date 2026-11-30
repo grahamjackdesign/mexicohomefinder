@@ -123,10 +123,11 @@ export async function POST(req: NextRequest) {
   const states = Object.keys(byState);
 
   const system = `You convert a home-search request for Mexico (English or Spanish) into JSON filters. Reply with JSON only, no prose.
-Schema: {"place": string|null, "state": string|null, "municipality": string|null, "listingType": "sale"|"rent"|null, "type": one of ${JSON.stringify(TYPES)}|null, "beds": number|null, "baths": number|null, "parking": boolean, "minPrice": number|null, "maxPrice": number|null, "pool": boolean, "ac": boolean, "pets": boolean}
+Schema: {"place": string|null, "keyword": string|null, "state": string|null, "municipality": string|null, "listingType": "sale"|"rent"|null, "type": one of ${JSON.stringify(TYPES)}|null, "beds": number|null, "baths": number|null, "parking": boolean, "minPrice": number|null, "maxPrice": number|null, "pool": boolean, "ac": boolean, "pets": boolean}
 Locations that have listings, as {state: [municipalities]}: ${JSON.stringify(byState)}
 Rules:
 - place: the city, town or state the user named, exactly as they wrote it, even if it is not in the locations below. null if no place is named.
+- keyword: a property, building or development name, or any other distinctive word the user typed that is NOT a place, property type, amenity, price or number (for example "Indigo" in "Indigo" or "2 bed at Indigo"), exactly as written. null if there is none.
 - state and municipality must match the locations above exactly. If the user names a city, set municipality and its state. If the place is not listed, use null for both.
 - listingType: "rent" for rent, rental, lease, renta, alquiler; "sale" for buy, purchase, for sale, venta, comprar; null if not stated.
 - type: house or casa -> "house"; apartment, flat, departamento -> "apartment"; condo or condominium -> "condo"; null if not stated.
@@ -169,9 +170,12 @@ Rules:
     // A place that is not a known state or municipality (a neighbourhood, a landmark, or somewhere with no listings):
     // search for it in titles, descriptions, neighbourhoods and addresses. If nothing mentions it, the page shows
     // "no properties" rather than listings from everywhere.
-    if (!state && !municipality && typeof f.place === 'string' && f.place.trim()) {
-      params.set('q', f.place.trim().slice(0, 60));
-    }
+    // The same goes for a property or building name (the keyword), which is matched against listing titles
+    // and the other text fields, and can be combined with a place that was recognised.
+    const place = !state && !municipality && typeof f.place === 'string' ? f.place.trim() : '';
+    const keyword = typeof f.keyword === 'string' ? f.keyword.trim() : '';
+    const text = place || keyword;
+    if (text) params.set('q', text.slice(0, 60));
     if (state) params.set('state', state);
     if (municipality) params.set('municipality', municipality);
     if (TYPES.includes(f.type)) params.set('type', f.type);
@@ -183,6 +187,13 @@ Rules:
     if (f.pool === true) params.set('pool', 'true');
     if (f.ac === true) params.set('ac', 'true');
     if (f.pets === true) params.set('pets', 'true');
+
+    // Safety net: if nothing at all could be understood, search the raw words instead of listing everything.
+    // Anything that matches no listing ends on the "Sorry, no properties..." message.
+    if (params.toString() === '' && f.listingType !== 'rent' && f.listingType !== 'sale') {
+      const raw = query.replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+      if (raw) params.set('q', raw.slice(0, 60));
+    }
 
     // Rentals live on their own page; everything else goes to Browse Sales (sales is its default).
     // Searching from the Rentals page stays on rentals, and from Browse Sales stays on sales, whatever the wording.
