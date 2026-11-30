@@ -655,7 +655,8 @@ export default function RentalsClient({
 
       {/* Results panel */}
       <section
-        className="rounded-[var(--radius-panel)] bg-[var(--brand-surface)] overflow-hidden flex flex-col mb-3 sm:mb-4"
+        id="search-results"
+        className="rounded-[var(--radius-panel)] bg-[var(--brand-surface)] overflow-hidden flex flex-col mb-3 sm:mb-4 scroll-mt-20"
         style={{ height: 'max(36rem, calc(100svh - 7rem))' }}
       >
         <div className="flex flex-wrap items-end justify-between gap-3 px-5 sm:px-8 pt-6 pb-4 border-b border-[var(--brand-line)]">

@@ -209,7 +209,7 @@ export default async function RentalsPage({
     <>
       <Header />
       <main className="pt-20 sm:pt-24 min-h-screen flex flex-col">
-        <AiSearchPanel variant="compact" listing="rent" />
+        <AiSearchPanel variant="compact" listing="rent" total={total} />
         <Suspense
           fallback={
             <div className="flex-1 flex items-center justify-center">
