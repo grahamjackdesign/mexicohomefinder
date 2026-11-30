@@ -260,10 +260,10 @@ export default function HeroSlideshow() {
             style={{ animationDelay: '0.5s' }}
           >
             <a
-              href="/list-property"
+              href="/agencias"
               className="inline-flex items-center px-7 py-3.5 rounded-full text-xs font-normal uppercase tracking-[0.18em] text-white bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] transition-colors"
             >
-              List your property — Quicklist
+              AGENCIAS REGISTRARSE AQUÍ
             </a>
             <a
               href="/rentals"
