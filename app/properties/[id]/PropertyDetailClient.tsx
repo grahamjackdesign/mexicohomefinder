@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import Price from '@/components/Price';
+import PriceDisclaimer from '@/components/PriceDisclaimer';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Property } from '@/lib/supabase';
@@ -48,11 +50,6 @@ export default function PropertyDetailClient({
 
   const images = property.images || [];
   const hasMultipleImages = images.length > 1;
-
-  const formatPrice = (price: number, currency?: string) => {
-    const currencyLabel = currency === 'MXN' ? 'MXN' : 'USD';
-    return `$${price.toLocaleString('en-US')} ${currencyLabel}`;
-  };
 
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev + 1) % images.length);
@@ -232,11 +229,15 @@ export default function PropertyDetailClient({
             </div>
 
             {/* Price */}
-            <div className="text-3xl sm:text-4xl font-bold text-primary mb-8">
-              {formatPrice(property.price, property.currency)}
-              {property.listing_type === 'rent' && (
-                <span className="text-lg text-gray-500 font-normal">/month</span>
-              )}
+            <div className="mb-8">
+              <Price
+                price={property.price}
+                currency={property.currency}
+                listingType={property.listing_type}
+                mxnClass="text-3xl sm:text-4xl font-bold text-primary"
+                usdClass="text-lg text-gray-500"
+              />
+              <PriceDisclaimer className="mt-2 max-w-md" />
             </div>
 
             {/* Key Features */}

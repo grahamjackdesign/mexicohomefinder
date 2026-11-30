@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
+import PriceDisclaimer from '@/components/PriceDisclaimer';
 import Link from 'next/link';
 import { Property } from '@/lib/supabase';
 import PropertyCard from '@/components/PropertyCard';
@@ -666,6 +667,7 @@ export default function RentalsClient({
             </p>
             <h1 className="text-2xl sm:text-3xl font-light">{title}</h1>
             <p className="text-sm text-[var(--brand-muted)] mt-1">{total.toLocaleString()} properties available</p>
+            <PriceDisclaimer className="mt-1 max-w-xl" />
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden md:inline-flex rounded-full bg-[var(--brand-wash)] p-1" role="group" aria-label="View">

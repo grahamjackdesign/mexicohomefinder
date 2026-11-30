@@ -1,5 +1,7 @@
 'use client';
 
+import Price from '@/components/Price';
+import { useCurrencyConversion } from '@/hooks/useCurrencyConversion';
 import { useCallback, useState, useMemo, useEffect, useRef } from 'react';
 import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF } from '@react-google-maps/api';
 import { Property } from '@/lib/supabase';
@@ -58,20 +60,24 @@ function clusterIcon(count: number, active: boolean): google.maps.Icon {
   };
 }
 
-// Short price label for the map pin, always in USD (monthly for rentals)
-function pinLabel(p: Property): string {
-  const usd: number | null = (p as any).price_usd ?? (p.currency !== 'MXN' ? p.price : null);
-  if (!usd) {
-    if (p.currency === 'MXN' && p.price) return `MX$${p.price >= 1000000 ? (p.price / 1000000).toFixed(1) + 'M' : Math.round(p.price / 1000) + 'k'}`;
-    return '$—';
+// Short price label for the map pin: pesos by default, dollars if the toggle is on. Converted at the same live rate as the cards.
+function short(n: number): string {
+  if (n >= 1000000) {
+    const m = (n / 1000000).toFixed(n >= 10000000 ? 0 : 2);
+    return `${m.includes('.') ? m.replace(/\.?0+$/, '') : m}M`;
   }
-  if (p.listing_type === 'rent') return `$${Math.round(usd).toLocaleString('en-US')}/mo`;
-  if (usd >= 1000000) {
-    const m = (usd / 1000000).toFixed(usd >= 10000000 ? 0 : 2);
-    return `$${m.includes('.') ? m.replace(/\.?0+$/, '') : m}M`;
-  }
-  if (usd >= 1000) return `$${Math.round(usd / 1000)}k`;
-  return `$${Math.round(usd)}`;
+  if (n >= 1000) return `${Math.round(n / 1000)}k`;
+  return `${Math.round(n)}`;
+}
+function pinLabel(p: Property, wanted: 'MXN' | 'USD', ready: boolean, conv: (price: number, from: string, to: string) => number): string {
+  const own = p.currency === 'MXN' ? 'MXN' : 'USD';
+  // Until the live rate has loaded, show the price in the currency it was entered in rather than a wrong conversion
+  const cur = ready ? wanted : own;
+  const sym = cur === 'MXN' ? 'MX$' : 'US$';
+  const v: number | null = p.price ? conv(p.price, p.currency || 'USD', cur) : null;
+  if (!v) return `${sym}—`;
+  if (p.listing_type === 'rent') return `${sym}${short(v)}/mo`;
+  return `${sym}${short(v)}`;
 }
 
 function priceIcon(label: string, on: boolean): google.maps.Icon {
@@ -99,6 +105,8 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
   const [zoom, setZoom] = useState(0);
+  const { convertPrice, ready } = useCurrencyConversion();
+  const [pinCurrency, setPinCurrency] = useState<'MXN' | 'USD'>('MXN');
 
   const { isLoaded, loadError } = useJsApiLoader({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
@@ -236,14 +244,6 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
     }
   };
 
-  const formatPrice = (price: number, currency?: string) => {
-    const currencyLabel = currency === 'MXN' ? 'MXN' : 'USD';
-    if (price >= 1000000) {
-      return `$${(price / 1000000).toFixed(1)}M ${currencyLabel}`;
-    }
-    return `$${(price / 1000).toFixed(0)}k ${currencyLabel}`;
-  };
-
   if (loadError) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-gray-100">
@@ -263,6 +263,20 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
   }
 
   return (
+    <>
+    <div className="absolute left-3 top-3 z-10 inline-flex rounded-full bg-white p-0.5 text-xs shadow-md" role="group" aria-label="Map price currency">
+      {(['MXN', 'USD'] as const).map((c) => (
+        <button
+          key={c}
+          type="button"
+          onClick={() => setPinCurrency(c)}
+          aria-pressed={pinCurrency === c}
+          className={`rounded-full px-3 py-1 transition-colors ${pinCurrency === c ? 'bg-[var(--brand-accent)] text-white' : 'text-[var(--brand-ink)]'}`}
+        >
+          {c}
+        </button>
+      ))}
+    </div>
     <GoogleMap
       mapContainerStyle={mapContainerStyle}
       center={center}
@@ -301,7 +315,7 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
             key={property.id}
             position={pos}
             onClick={() => setSelectedProperty(property)}
-            icon={priceIcon(pinLabel(property), isHovered || isSelected)}
+            icon={priceIcon(pinLabel(property, pinCurrency, ready, convertPrice), isHovered || isSelected)}
             title={property.title}
             zIndex={isHovered || isSelected ? 1000 : 1}
           />
@@ -349,8 +363,14 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
 
               {/* Content */}
               <div className="px-1">
-                <div className="text-lg font-bold text-primary mb-1">
-                  {formatPrice(selectedProperty.price, selectedProperty.currency)}
+                <div className="mb-1">
+                  <Price
+                    price={selectedProperty.price}
+                    currency={selectedProperty.currency}
+                    listingType={selectedProperty.listing_type}
+                    mxnClass="text-lg font-bold text-primary"
+                    usdClass="text-xs text-gray-500"
+                  />
                 </div>
                 <h3 className="font-medium text-gray-900 text-sm mb-2 line-clamp-1">
                   {selectedProperty.title}
@@ -392,5 +412,6 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
           </InfoWindowF>
         )}
     </GoogleMap>
+    </>
   );
 }

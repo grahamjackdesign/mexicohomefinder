@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Bed, Bath, Square, MapPin, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Property } from '@/lib/supabase';
 import NewListingBadge from './NewListingBadge';
-import { useCurrencyConversion } from '@/hooks/useCurrencyConversion';
+import Price from '@/components/Price';
 
 interface PropertyCardProps {
   property: Property;
@@ -15,29 +15,10 @@ interface PropertyCardProps {
 }
 
 export default function PropertyCard({ property, onHover, displayCurrency = 'USD' }: PropertyCardProps) {
-  const { convertPrice } = useCurrencyConversion();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const images = property.images || [];
   const hasMultipleImages = images.length > 1;
   
-  const formatPrice = (price: number, propertyCurrency?: string) => {
-    // Determine what currency the price is stored in
-    const storedCurrency = propertyCurrency || 'USD';
-    
-    // Convert price using live exchange rates
-    const displayPrice = convertPrice(price, storedCurrency, displayCurrency);
-    
-    const currencyLabel = displayCurrency === 'MXN' ? 'MXN' : 'USD';
-    
-    // Format with commas and no decimals
-    const formattedNumber = Math.round(displayPrice).toLocaleString('en-US');
-    
-    // Add /month for rentals
-    const suffix = property.listing_type === 'rent' ? '/month' : '';
-    
-    return `$${formattedNumber} ${currencyLabel}${suffix}`;
-  };
-
   const handlePrevImage = (e: React.MouseEvent) => {
     e.preventDefault();
     setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -184,8 +165,8 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
       {/* Content */}
       <div className="p-5">
         {/* Price */}
-        <div className="text-2xl font-normal text-[var(--brand-ink)] mb-2">
-          {formatPrice(property.price, property.currency)}
+        <div className="mb-2">
+          <Price price={property.price} currency={property.currency} listingType={property.listing_type} />
         </div>
 
         {/* Title */}
