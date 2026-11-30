@@ -725,10 +725,10 @@ export default function RentalsClient({
             {sortedProperties.length === 0 ? (
               <div className="text-center py-16">
                                 <h2 className="text-2xl font-light mb-2">
-                  No properties found
+                  Sorry, no properties met your search criteria.
                 </h2>
                 <p className="text-[var(--brand-muted)] mb-6">
-                  Try adjusting your search or filters
+                  Try broadening your search.
                 </p>
                 <button
                   onClick={clearFilters}

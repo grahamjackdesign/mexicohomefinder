@@ -42,7 +42,7 @@ export default function AiSearchPanel({
       const res = await fetch('/api/ai-search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: q }),
+        body: JSON.stringify({ query: q, listing: compact ? listing : undefined }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || 'Search failed');

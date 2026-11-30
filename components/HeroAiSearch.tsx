@@ -8,14 +8,22 @@ import SearchAutocomplete from '@/components/SearchAutocomplete';
 const FLAG_ON = process.env.NEXT_PUBLIC_AI_SEARCH_ENABLED === 'true';
 const IS_DEV = process.env.NODE_ENV !== 'production';
 
-const SUGGESTIONS = [
-  'A 3 bedroom town house in Oaxaca with off-street parking',
-  'A 2 bedroom condo in Playa del Carmen under $400,000',
-  'A house with a pool in Mérida, 4 bedrooms, under $600,000',
-];
+const SUGGESTIONS = {
+  sale: [
+    'A 3 bedroom town house in Oaxaca with off-street parking',
+    'A 2 bedroom condo in Playa del Carmen under $400,000',
+    'A house with a pool in Mérida, 4 bedrooms, under $600,000',
+  ],
+  rent: [
+    '3 bedroom apartment in Tulum for under $1,000 a month',
+    'A 2 bedroom condo in Playa del Carmen with parking, pets allowed',
+    'A house in Mérida with a pool, up to $2,000 a month',
+  ],
+};
 
 export default function HeroAiSearch() {
   const router = useRouter();
+  const [mode, setMode] = useState<'sale' | 'rent'>('sale');
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -31,12 +39,12 @@ export default function HeroAiSearch() {
     const t = setInterval(() => {
       setVisible(false);
       setTimeout(() => {
-        setIdx((i) => (i + 1) % SUGGESTIONS.length);
+        setIdx((i) => (i + 1) % SUGGESTIONS[mode].length);
         setVisible(true);
       }, 300);
     }, 4000);
     return () => clearInterval(t);
-  }, [enabled, query, focused]);
+  }, [enabled, query, focused, mode]);
 
   // Fall back to the classic location search until AI search is switched on
   if (!enabled) {
@@ -56,7 +64,7 @@ export default function HeroAiSearch() {
       const res = await fetch('/api/ai-search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: q }),
+        body: JSON.stringify({ query: q, listing: mode }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || 'Search failed');
@@ -67,8 +75,35 @@ export default function HeroAiSearch() {
     }
   };
 
+  const seg = (on: boolean) =>
+    `px-5 h-9 inline-flex items-center rounded-full text-sm transition-colors ${
+      on ? 'bg-white text-[var(--brand-ink)]' : 'text-white/90 hover:text-white'
+    }`;
+
   return (
     <div>
+      <div
+        className="inline-flex rounded-full p-1 mb-3 backdrop-blur-md bg-white/15 border border-white/30"
+        role="tablist"
+        aria-label="Search for sale or for rent"
+      >
+        {(['sale', 'rent'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            onClick={() => {
+              setMode(m);
+              setIdx(0);
+              setVisible(true);
+            }}
+            className={seg(mode === m)}
+          >
+            {m === 'sale' ? 'For Sale' : 'For Rent'}
+          </button>
+        ))}
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -95,7 +130,7 @@ export default function HeroAiSearch() {
                     visible ? 'opacity-100' : 'opacity-0'
                   }`}
                 >
-                  <span className="truncate">{SUGGESTIONS[idx]}</span>
+                  <span className="truncate">{SUGGESTIONS[mode][idx]}</span>
                 </span>
               )}
             </div>

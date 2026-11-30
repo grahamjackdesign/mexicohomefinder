@@ -60,8 +60,11 @@ export async function POST(req: NextRequest) {
   }
 
   let query = '';
+  let forced: 'sale' | 'rent' | null = null; // set by the page the person searched from
   try {
-    query = String((await req.json()).query || '').trim().slice(0, 300);
+    const body = await req.json();
+    query = String(body.query || '').trim().slice(0, 300);
+    if (body.listing === 'rent' || body.listing === 'sale') forced = body.listing;
   } catch {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   }
@@ -115,7 +118,9 @@ Rules:
     if (f.pets === true) params.set('pets', 'true');
 
     // Rentals live on their own page; everything else goes to Browse Sales (sales is its default).
-    const path = f.listingType === 'rent' ? '/rentals' : '/properties';
+    // Searching from the Rentals page stays on rentals, and from Browse Sales stays on sales, whatever the wording.
+    const listingType = forced ?? f.listingType;
+    const path = listingType === 'rent' ? '/rentals' : '/properties';
     const qs = params.toString();
     return NextResponse.json({ url: qs ? `${path}?${qs}` : path });
   } catch (e) {
