@@ -51,7 +51,7 @@ export const copy = {
     shotCaption: 'Captura de pantalla de Google Analytics 4',
     benefitsTitle: 'Por qué publicar con nosotros',
     benefits: [
-      { t: '3 meses gratis', d: 'Sin costo para publicar tus propiedades durante seis meses.' },
+      { t: '3 meses gratis', d: 'Sin costo para publicar tus propiedades durante 3 meses.' },
       { t: 'Compradores extranjeros', d: 'Una plataforma pensada para compradores de Estados Unidos y Canadá que buscan en México.' },
       { t: 'Bilingüe', d: 'Tu inventario se muestra en español e inglés.' },
       { t: 'Los contactos son tuyos', d: 'Las consultas llegan directamente a ti. No nos interponemos entre tú y el cliente.' },
@@ -76,7 +76,7 @@ export const copy = {
     faqTitle: 'Preguntas frecuentes',
     faq: [
       { q: '¿De verdad es gratis?', a: 'Sí. Publicar tus propiedades es gratis durante 3 meses.' },
-      // CONFIRM: what happens after 6 months (paid plan? stays free?). Do not launch with a promise you haven't decided.
+      // CONFIRM: what happens after 3 months (paid plan? stays free?). Do not launch with a promise you haven't decided.
       { q: '¿Qué pasa después de los 3 meses?', a: 'Después de los 3 meses la tarifa anual es de $99 USD + IVA hasta 20 propiedades, $199 USD + IVA de 21 a 50 y $399 USD + IVA de 51 a 100. Te avisaremos antes de que termine el periodo y no se te cobra nada sin tu aceptación expresa. Nunca cobraremos por contactos ni comisiones.' },
       { q: '¿Cómo obtienen mis propiedades?', a: 'Con tu autorización, copiamos las propiedades publicadas en tu sitio web. Revisamos cada una antes de publicarla.' },
       { q: '¿Puedo pedir que retiren mis propiedades?', a: 'Sí, en cualquier momento. Escríbenos y las retiramos.' },
@@ -88,7 +88,7 @@ export const copy = {
   en: {
     nav: { form: 'List for free' },
     badge: 'For agencies, brokers and agents across Mexico',
-    h1: 'List your properties free for 6 months',
+    h1: 'List your properties free for 3 months',
     sub: 'We put your inventory on Mexico Home Finder for you. You don’t have to upload a single property.',
     cta: 'I want to list for free',
     cta2: 'How it works',
@@ -103,8 +103,8 @@ export const copy = {
     bizIntro: 'We are a young listings site. Before we ask you for any kind of commercial agreement, we first need to show you value.',
     biz: [
       { t: 'Today', d: 'We list your properties at no cost and with no contract. Ask us to take them down whenever you like.' },
-      { t: 'For 6 months', d: 'You see whether the site brings you enquiries. We receive a copy of them to monitor how the platform is performing.' },
-      { t: 'After 6 months', d: 'If the site has brought you benefit, we will offer a modest annual fee to stay listed. If not, we take your listings down and you pay nothing.' },
+      { t: 'For 3 months', d: 'You see whether the site brings you enquiries. We receive a copy of them to monitor how the platform is performing.' },
+      { t: 'After 3 months', d: 'If the site has brought you benefit, we will offer a modest annual fee to stay listed. If not, we take your listings down and you pay nothing.' },
     ],
     bizNote: 'We never charge for leads or take commission. Nothing is charged without your express agreement.',
     worksTitle: 'How the site works',
@@ -117,7 +117,7 @@ export const copy = {
     ],
     promiseTitle: 'We will never charge for leads',
     promise: 'No commission, no per-lead fee, no per-enquiry fee. The leads are yours.',
-    priceTitle: 'After the 6 months',
+    priceTitle: 'After the 3 months',
     priceSub: 'One simple annual fee. No commission and no charge for leads.',
     priceUnit: 'per year + IVA',
     tiers: [
@@ -132,7 +132,7 @@ export const copy = {
     shotCaption: 'Google Analytics 4 screenshot',
     benefitsTitle: 'Why list with us',
     benefits: [
-      { t: '6 months free', d: 'No cost to list your properties for six months.' },
+      { t: '3 months free', d: 'No cost to list your properties for three months.' },
       { t: 'Foreign buyers', d: 'A platform built for US and Canadian buyers searching in Mexico.' },
       { t: 'Bilingual', d: 'Your inventory is shown in Spanish and English.' },
       { t: 'Leads are yours', d: 'Enquiries go straight to you. We never sit between you and the client.' },
@@ -156,8 +156,8 @@ export const copy = {
     ok: { t: 'Thank you!', d: 'We’ve received your request. We’ve emailed you a link to set your password and open your dashboard, where you’ll see your properties before they go live.' },
     faqTitle: 'Frequently asked questions',
     faq: [
-      { q: 'Is it really free?', a: 'Yes. Listing your properties is free for 6 months.' },
-      { q: 'What happens after 6 months?', a: 'After the 6 months the annual fee is $99 USD + IVA for up to 20 listings, $199 USD + IVA for 21 to 50 and $399 USD + IVA for 51 to 100. We’ll let you know before the period ends and you are never charged without your express agreement. We will never charge for leads or take commission.' },
+      { q: 'Is it really free?', a: 'Yes. Listing your properties is free for 3 months.' },
+      { q: 'What happens after 3 months?', a: 'After the 3 months the annual fee is $99 USD + IVA for up to 20 listings, $199 USD + IVA for 21 to 50 and $399 USD + IVA for 51 to 100. We’ll let you know before the period ends and you are never charged without your express agreement. We will never charge for leads or take commission.' },
       { q: 'How do you get my listings?', a: 'With your permission, we copy the properties published on your website. We review each one before it goes live.' },
       { q: 'Can I ask you to remove my listings?', a: 'Yes, at any time. Email us and we’ll take them down.' },
       { q: 'Who receives buyer enquiries?', a: 'You do. Enquiries go straight to your email. We receive a copy only to monitor how well the site is working; we never charge for leads.' },
@@ -168,7 +168,7 @@ export const copy = {
 } as const;
 
 // Bump when the agency terms change; stored with each consent.
-export const AGENCY_TERMS_VERSION = '2026-11-draft';
+export const AGENCY_TERMS_VERSION = '2026-12-draft';
 
 // GA4 figures + screenshots. Fill these in, then drop the images in /public/images/agencias/.
 // Unfilled values are hidden in production and shown as dashed placeholders in dev.

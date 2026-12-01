@@ -63,7 +63,7 @@ type AccountResult = { status: 'created' | 'existing' | 'failed'; agentUserId?: 
 async function createAgentAccount(a: { email: string; name: string; phone: string; company: string; lang: 'es' | 'en' }): Promise<AccountResult> {
   if (!supabaseAdmin) return { status: 'failed' };
   try {
-    const { data: existing } = await supabaseAdmin.from('agent_users').select('id').ilike('email', a.email).maybeSingle();
+    const { data: existing } = await supabaseAdmin.from('agent_users').select('id').ilike('email', a.email.replace(/[\\%_]/g, '\\$&')).maybeSingle();
     if (existing) return { status: 'existing', agentUserId: existing.id };
 
     const { data: auth, error: authErr } = await supabaseAdmin.auth.admin.createUser({
@@ -186,7 +186,7 @@ export async function POST(req: NextRequest) {
       to: ADMIN_EMAIL,
       replyTo: d.email,
       subject: `New agency signup: ${d.agencyName}`.replace(/[\r\n]+/g, ' '),
-      html: `<h2>New agency signup (free 6 months)</h2>
+      html: `<h2>New agency signup (free 3 months)</h2>
 <p><strong>${esc(d.agencyName)}</strong><br/>${esc(d.firstName)} ${esc(d.lastName)}<br/>${esc(d.email)}<br/>${esc(d.phone)}<br/><a href="${esc(website)}">${esc(website)}</a></p>
 <p>Consent to import listings: <strong>yes</strong> (terms ${esc(AGENCY_TERMS_VERSION)}, ${esc(d.lang)})</p>
 <p>Account: <strong>${esc(account.status)}</strong>. ${esc(matchNote)}</p>`,
