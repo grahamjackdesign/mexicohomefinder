@@ -15,6 +15,7 @@ export default function EditPropertyPage() {
   const [agentUser, setAgentUser] = useState<{ id: string; user_id: string; email: string; name?: string; phone?: string } | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     loadData();
@@ -69,16 +70,25 @@ export default function EditPropertyPage() {
   const handleDelete = async () => {
     if (!property) return;
     setDeleting(true);
-    const { error } = await supabase
-      .from('properties')
-      .delete()
-      .eq('id', property.id);
-    if (error) {
-      console.error('Delete error:', error);
+    setDeleteError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        router.push('/list-property/login');
+        return;
+      }
+      const res = await fetch(`/api/agent/properties/${property.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Could not delete the listing. Please try again.');
+      router.push('/list-property/dashboard');
+    } catch (err: any) {
+      console.error('Delete error:', err);
+      setDeleteError(err?.message || 'Could not delete the listing. Please try again.');
       setDeleting(false);
-      return;
     }
-    router.push('/list-property/dashboard');
   };
 
   if (loading) {
@@ -137,6 +147,7 @@ export default function EditPropertyPage() {
               <p className="text-xs text-red-600 mb-4">
                 <span className="font-medium">{property.title}</span> will be permanently removed and cannot be recovered.
               </p>
+              {deleteError && <p className="text-xs text-red-700 mb-3" role="alert">{deleteError}</p>}
               <div className="flex items-center gap-3">
                 <button
                   onClick={handleDelete}

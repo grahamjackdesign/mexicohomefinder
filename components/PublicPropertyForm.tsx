@@ -133,6 +133,9 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
 
   const [agentUserId, setAgentUserId] = useState<string | null>(existingProperty?.agent_user_id || null);
 
+  // A listing that is already live on the site: edits are saved straight away and it stays published.
+  const isLive = existingProperty?.status === 'active' && existingProperty?.approval_status === 'approved';
+
   useEffect(() => {
     if (!agentUserId) {
       supabase
@@ -395,6 +398,21 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
     };
   };
 
+  // Edits to an existing listing go through the server, which checks ownership and keeps live listings live.
+  const savePropertyViaApi = async (intent: 'save' | 'draft' | 'submit') => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error('Your session expired. Please log in again.');
+    const { agent_user_id, site, approval_status, status, ...fields } = buildPropertyData('draft');
+    void agent_user_id; void site; void approval_status; void status;
+    const res = await fetch(`/api/agent/properties/${existingProperty.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ ...fields, intent }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || data.error || 'Could not save. Please try again.');
+  };
+
   // Save draft
   const saveDraft = async () => {
     setSaveStatus('saving');
@@ -402,11 +420,7 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
       const propertyData = buildPropertyData('draft');
 
       if (existingProperty?.id) {
-        const { error } = await supabase
-          .from('properties')
-          .update(propertyData)
-          .eq('id', existingProperty.id);
-        if (error) throw error;
+        await savePropertyViaApi('draft');
       } else {
         const { error } = await supabase
           .from('properties')
@@ -416,8 +430,9 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
 
       setSaveStatus('saved');
       setTimeout(() => setSaveStatus('idle'), 3000);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error saving draft:', err);
+      setError(err?.message || null);
       setSaveStatus('error');
     }
   };
@@ -440,11 +455,7 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
       const propertyData = buildPropertyData('pending');
 
       if (existingProperty?.id) {
-        const { error } = await supabase
-          .from('properties')
-          .update(propertyData)
-          .eq('id', existingProperty.id);
-        if (error) throw error;
+        await savePropertyViaApi(isLive ? 'save' : 'submit');
       } else {
         const { error } = await supabase
           .from('properties')
@@ -452,8 +463,8 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
         if (error) throw error;
       }
 
-      // Fire notification email
-      await fetch('/api/admin/notify-submission', {
+      // Fire notification email (live edits are reported by the API route instead)
+      if (!isLive) await fetch('/api/admin/notify-submission', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -493,13 +504,13 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
             <h2 className="text-xl font-bold text-primary mb-3">
-              {t('propertyForm.successTitle') || 'Property Submitted! / ¡Propiedad Enviada!'}
+              {isLive ? 'Changes saved / Cambios guardados' : (t('propertyForm.successTitle') || 'Property Submitted! / ¡Propiedad Enviada!')}
             </h2>
             <p className="text-gray-600">
-              Thanks for submitting your property to Mexico Home Finder. We will review it and get back to you within 24 hours.
+              {isLive ? 'Your changes are saved and your listing stays live.' : 'Thanks for submitting your property to Mexico Home Finder. We will review it and get back to you within 24 hours.'}
             </p>
             <p className="text-gray-600 mt-2">
-              Gracias por enviar tu propiedad a Mexico Home Finder. La revisaremos y te responderemos en un plazo de 24 horas.
+              {isLive ? 'Tus cambios se guardaron y tu propiedad sigue publicada.' : 'Gracias por enviar tu propiedad a Mexico Home Finder. La revisaremos y te responderemos en un plazo de 24 horas.'}
             </p>
             <p className="text-sm text-gray-400 mt-4">Redirecting to homepage... / Redirigiendo a la página principal...</p>
           </div>
@@ -1038,15 +1049,17 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={saveDraft}
-              disabled={loading || saveStatus === 'saving'}
-              className="flex items-center gap-2 px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              <Save className="w-4 h-4" />
-              {t('propertyForm.saveDraft')}
-            </button>
+            {!isLive && (
+              <button
+                type="button"
+                onClick={saveDraft}
+                disabled={loading || saveStatus === 'saving'}
+                className="flex items-center gap-2 px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                <Save className="w-4 h-4" />
+                {t('propertyForm.saveDraft')}
+              </button>
+            )}
 
             <button
               type="submit"
@@ -1058,7 +1071,7 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  {t('propertyForm.submit')}
+                  {isLive ? t('propertyForm.update') : t('propertyForm.submit')}
                 </>
               )}
             </button>
