@@ -5,9 +5,9 @@ import WhatsAppButton from '@/components/WhatsAppButton';
 import AgenciasClient from './AgenciasClient';
 
 export const metadata: Metadata = {
-  title: 'Publica tus propiedades gratis 6 meses | List free for 6 months',
+  title: 'Publica tus propiedades gratis 3 meses | List free for 6 months',
   description:
-    'Agencias y agentes en México: publica tus propiedades gratis durante 6 meses en Mexico Home Finder. Nosotros subimos tu inventario. / Agencies and agents in Mexico: list free for 6 months — we upload your inventory for you.',
+    'Agencias y agentes en México: publica tus propiedades gratis durante 3 meses en Mexico Home Finder. Nosotros subimos tu inventario. / Agencies and agents in Mexico: list free for 6 months — we upload your inventory for you.',
 };
 
 export default function AgenciasPage() {

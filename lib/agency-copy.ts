@@ -7,7 +7,7 @@ export const copy = {
   es: {
     nav: { form: 'Publicar gratis' },
     badge: 'Para agencias, brokers y agentes en todo México',
-    h1: 'Publica tus propiedades gratis durante 6 meses',
+    h1: 'Publica tus propiedades gratis durante 3 meses',
     sub: 'Nosotros subimos tu inventario a Mexico Home Finder. Tú no tienes que cargar ni una sola propiedad.',
     cta: 'Quiero publicar gratis',
     cta2: 'Cómo funciona',
@@ -22,8 +22,8 @@ export const copy = {
     bizIntro: 'Somos un portal joven. Antes de pedirte cualquier compromiso comercial, primero tenemos que demostrarte que el sitio te aporta valor.',
     biz: [
       { t: 'Hoy', d: 'Publicamos tus propiedades sin costo y sin contrato. Puedes pedir que las retiremos cuando quieras.' },
-      { t: 'Durante 6 meses', d: 'Tú ves si el sitio te trae consultas. Nosotros recibimos una copia de ellas para medir cómo funciona la plataforma.' },
-      { t: 'Después de 6 meses', d: 'Si el sitio te ha traído beneficios, te proponemos una tarifa anual modesta para seguir publicando. Si no, retiramos tus propiedades y no pagas nada.' },
+      { t: 'Durante 3 meses', d: 'Tú ves si el sitio te trae consultas. Nosotros recibimos una copia de ellas para medir cómo funciona la plataforma.' },
+      { t: 'Después de 3 meses', d: 'Si el sitio te ha traído beneficios, te proponemos una tarifa anual modesta para seguir publicando. Si no, retiramos tus propiedades y no pagas nada.' },
     ],
     bizNote: 'Nunca cobramos por contactos ni comisiones. No se cobra nada sin tu aceptación expresa.',
     worksTitle: 'Así funciona el sitio',
@@ -36,7 +36,7 @@ export const copy = {
     ],
     promiseTitle: 'Nunca cobraremos por los contactos',
     promise: 'Ni comisión, ni cuota por contacto, ni por consulta. Los contactos son tuyos.',
-    priceTitle: 'Después de los 6 meses',
+    priceTitle: 'Después de los 3 meses',
     priceSub: 'Una tarifa anual simple. Sin comisiones ni cobro por contactos.',
     priceUnit: 'al año + IVA',
     tiers: [
@@ -51,7 +51,7 @@ export const copy = {
     shotCaption: 'Captura de pantalla de Google Analytics 4',
     benefitsTitle: 'Por qué publicar con nosotros',
     benefits: [
-      { t: '6 meses gratis', d: 'Sin costo para publicar tus propiedades durante seis meses.' },
+      { t: '3 meses gratis', d: 'Sin costo para publicar tus propiedades durante seis meses.' },
       { t: 'Compradores extranjeros', d: 'Una plataforma pensada para compradores de Estados Unidos y Canadá que buscan en México.' },
       { t: 'Bilingüe', d: 'Tu inventario se muestra en español e inglés.' },
       { t: 'Los contactos son tuyos', d: 'Las consultas llegan directamente a ti. No nos interponemos entre tú y el cliente.' },
@@ -75,9 +75,9 @@ export const copy = {
     ok: { t: '¡Gracias!', d: 'Recibimos tu solicitud. Te enviamos un correo para que crees tu contraseña y accedas a tu panel, donde verás tus propiedades antes de que se publiquen.' },
     faqTitle: 'Preguntas frecuentes',
     faq: [
-      { q: '¿De verdad es gratis?', a: 'Sí. Publicar tus propiedades es gratis durante 6 meses.' },
+      { q: '¿De verdad es gratis?', a: 'Sí. Publicar tus propiedades es gratis durante 3 meses.' },
       // CONFIRM: what happens after 6 months (paid plan? stays free?). Do not launch with a promise you haven't decided.
-      { q: '¿Qué pasa después de los 6 meses?', a: 'Después de los 6 meses la tarifa anual es de $99 USD + IVA hasta 20 propiedades, $199 USD + IVA de 21 a 50 y $399 USD + IVA de 51 a 100. Te avisaremos antes de que termine el periodo y no se te cobra nada sin tu aceptación expresa. Nunca cobraremos por contactos ni comisiones.' },
+      { q: '¿Qué pasa después de los 3 meses?', a: 'Después de los 3 meses la tarifa anual es de $99 USD + IVA hasta 20 propiedades, $199 USD + IVA de 21 a 50 y $399 USD + IVA de 51 a 100. Te avisaremos antes de que termine el periodo y no se te cobra nada sin tu aceptación expresa. Nunca cobraremos por contactos ni comisiones.' },
       { q: '¿Cómo obtienen mis propiedades?', a: 'Con tu autorización, copiamos las propiedades publicadas en tu sitio web. Revisamos cada una antes de publicarla.' },
       { q: '¿Puedo pedir que retiren mis propiedades?', a: 'Sí, en cualquier momento. Escríbenos y las retiramos.' },
       { q: '¿Quién recibe las consultas de los compradores?', a: 'Tú. Las consultas se envían directamente a tu correo. Nosotros recibimos una copia solo para medir qué tan bien funciona el sitio; nunca cobramos por contactos.' },
