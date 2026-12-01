@@ -210,7 +210,6 @@ export async function POST(req: NextRequest) {
       html: `<p>${es ? 'Hola' : 'Hi'} ${esc(d.firstName)},</p>
 <p>${intro}</p>
 ${access}
-<p>${es ? 'Puedes pedir que retiremos tus propiedades en cualquier momento respondiendo a este correo.' : 'You can ask us to remove your listings at any time by replying to this email.'}</p>
 <p>Mexico Home Finder</p>`,
     });
   } catch (e) {
