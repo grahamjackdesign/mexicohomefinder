@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Price from '@/components/Price';
 import PriceDisclaimer from '@/components/PriceDisclaimer';
 import Image from 'next/image';
@@ -47,6 +47,21 @@ export default function PropertyDetailClient({
   trackMouse: false, // true if you want it to work with mouse drag on desktop too
   preventScrollOnSwipe: true,
 });
+
+  // Count one view per browser session (feeds the agent dashboard stats)
+  useEffect(() => {
+    try {
+      const key = `mhf_viewed_${property.id}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch {}
+    fetch('/api/track-view', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ property_id: property.id }),
+      keepalive: true,
+    }).catch(() => {});
+  }, [property.id]);
 
   const images = property.images || [];
   const hasMultipleImages = images.length > 1;

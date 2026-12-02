@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { LogOut, User, Home, Plus, Eye, Edit, CheckCircle, AlertCircle, XCircle, Clock } from 'lucide-react';
+import { LogOut, User, Home, Plus, Eye, Edit, CheckCircle, AlertCircle, XCircle, Clock, Globe, MessageSquare, ArrowRight, Download, Check } from 'lucide-react';
 
 const copy = {
   en: {
@@ -17,7 +17,35 @@ const copy = {
     logout: 'Sign out',
     noListingsYet: 'No listings yet',
     noListingsDesc: 'Get started by listing your first property.',
-    unlimitedNote: 'Enjoy unlimited listings on Mexico Home Finder — completely free.',
+    unlimitedNote: 'Listing on Mexico Home Finder is free for 3 months. No commission and no charge for leads.',
+    stats: { live: 'Live listings', views: 'Views (30 days)', enquiries: 'Enquiries (30 days)' },
+    recent: {
+      title: 'Recent enquiries',
+      empty: 'No enquiries yet. When a buyer contacts you about one of your properties, it will show up here and in your inbox.',
+      about: 'About',
+      reply: 'Reply by email',
+      call: 'Call',
+      noMsg: 'No message',
+    },
+    perListing: { views: 'views', enquiries: 'enquiries', last30: 'last 30 days', total: 'total' },
+    cta: {
+      title: "Don't enter your properties one by one. We'll import them all for you.",
+      body: 'Just give us the address of your own website. We copy every listing — photos, prices and descriptions — and you review them here before they go live. It takes you about 1 minute.',
+      steps: ['Send us your website address', 'We import all your listings', 'You review and we publish'],
+      button: 'Import my listings from my website',
+      manual: 'Or add them yourself, one at a time:',
+    },
+    progress: {
+      title: "We're importing your listings",
+      body: 'We have your website address and your permission. Your listings will appear below for you to review. You do not need to do anything else.',
+      website: 'Your website',
+      steps: ['Request received', 'Importing your listings', 'You review them here', 'Live on the site'],
+      another: 'Use a different website',
+    },
+    done: {
+      title: 'Your listings have been imported',
+      body: 'We copied the listings from your website. Check them below: they go live as soon as our team approves them.',
+    },
     importNote: 'You have given us permission to replicate the listings from your own website. Once that is done, they will appear here for you to see before they go live. Alternatively, you can enter listings yourself by clicking "List a property" below.',
     importedNote: 'We have copied the listings from your website. Review them below: they will go live once our team approves them. You can also add more listings yourself with "List a property".',
     status: {
@@ -48,7 +76,35 @@ const copy = {
     logout: 'Cerrar sesión',
     noListingsYet: 'Sin publicaciones aún',
     noListingsDesc: 'Comienza publicando tu primera propiedad.',
-    unlimitedNote: 'Disfruta publicaciones ilimitadas en Mexico Home Finder — completamente gratis.',
+    unlimitedNote: 'Publicar en Mexico Home Finder es gratis durante 3 meses. Sin comisiones y sin cobro por contactos.',
+    stats: { live: 'Publicadas', views: 'Visitas (30 días)', enquiries: 'Consultas (30 días)' },
+    recent: {
+      title: 'Consultas recientes',
+      empty: 'Aún no hay consultas. Cuando un comprador te contacte por una de tus propiedades, aparecerá aquí y en tu correo.',
+      about: 'Sobre',
+      reply: 'Responder por correo',
+      call: 'Llamar',
+      noMsg: 'Sin mensaje',
+    },
+    perListing: { views: 'visitas', enquiries: 'consultas', last30: 'últimos 30 días', total: 'total' },
+    cta: {
+      title: 'No captures tus propiedades una por una. Nosotros las importamos todas por ti.',
+      body: 'Solo danos la dirección de tu propio sitio web. Copiamos todas tus propiedades — fotos, precios y descripciones — y tú las revisas aquí antes de que se publiquen. Te toma 1 minuto.',
+      steps: ['Envíanos la dirección de tu sitio', 'Importamos todas tus propiedades', 'Tú revisas y nosotros publicamos'],
+      button: 'Importar mis propiedades desde mi sitio web',
+      manual: 'O agrégalas tú mismo, una por una:',
+    },
+    progress: {
+      title: 'Estamos importando tus propiedades',
+      body: 'Ya tenemos la dirección de tu sitio y tu autorización. Tus propiedades aparecerán abajo para que las revises. No necesitas hacer nada más.',
+      website: 'Tu sitio web',
+      steps: ['Solicitud recibida', 'Importando tus propiedades', 'Las revisas aquí', 'Publicadas en el sitio'],
+      another: 'Usar otro sitio web',
+    },
+    done: {
+      title: 'Tus propiedades fueron importadas',
+      body: 'Copiamos las propiedades de tu sitio web. Revísalas abajo: se publicarán en cuanto nuestro equipo las apruebe.',
+    },
     importNote: 'Nos has autorizado a replicar las propiedades de tu propio sitio web. Cuando esté listo, aparecerán aquí para que las revises antes de que se publiquen. También puedes publicar propiedades tú mismo con el botón "Publicar una propiedad" que ves abajo.',
     importedNote: 'Ya copiamos las propiedades de tu sitio web. Revísalas abajo: se publicarán cuando nuestro equipo las apruebe. También puedes agregar más con "Publicar una propiedad".',
     status: {
@@ -81,6 +137,19 @@ type PropertyData = {
   rejection_reason?: string;
 };
 
+type Stat = { views30: number; viewsTotal: number; enquiries30: number; enquiriesTotal: number };
+
+type Enquiry = {
+  id: string;
+  property_id: string;
+  property_title: string | null;
+  buyer_name: string;
+  buyer_email: string;
+  buyer_phone: string | null;
+  buyer_message: string | null;
+  created_at: string;
+};
+
 type AgentUser = {
   id: string;
   user_id: string;
@@ -97,6 +166,9 @@ export default function DashboardLandingPage() {
   const [lang, setLang] = useState<'en' | 'es'>('en');
   const [importConsent, setImportConsent] = useState(false);
   const [importStatus, setImportStatus] = useState<string | null>(null);
+  const [importWebsite, setImportWebsite] = useState<string | null>(null);
+  const [stats, setStats] = useState<Record<string, Stat>>({});
+  const [recent, setRecent] = useState<Enquiry[]>([]);
 
   const c = copy[lang];
 
@@ -133,7 +205,13 @@ export default function DashboardLandingPage() {
         .then((d) => {
           setImportConsent(!!d.consent);
           setImportStatus(d.status ?? null);
+          setImportWebsite(d.website ?? null);
         })
+        .catch(() => {});
+
+      fetch('/api/agent/stats', { headers: { Authorization: `Bearer ${session.access_token}` } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (d?.perProperty) setStats(d.perProperty); if (Array.isArray(d?.recent)) setRecent(d.recent); })
         .catch(() => {});
 
       // Get their properties
@@ -191,6 +269,12 @@ export default function DashboardLandingPage() {
 
   const displayName = agentUser.name || agentUser.email;
 
+  const sum = (k: keyof Stat) => Object.values(stats).reduce((n, x) => n + x[k], 0);
+  const liveCount = properties.filter((p) => p.approval_status === 'approved').length;
+  const importDone = importConsent && importStatus === 'imported';
+  const importPending = importConsent && !importDone;
+  const fmt = (n: number) => n.toLocaleString(lang === 'es' ? 'es-MX' : 'en-US');
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -239,15 +323,105 @@ export default function DashboardLandingPage() {
           <p className="text-gray-500 mt-1">{c.welcomeSub}</p>
         </div>
 
-        {/* Import authorisation note (agents who signed up via /agencias) */}
-        {importConsent && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 flex items-start gap-3">
-            <Clock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-gray-700 leading-relaxed">
-              {importStatus === 'imported' ? c.importedNote : c.importNote}
-            </p>
+        {/* IMPORT: the main call to action for agents who have not asked us to import yet */}
+        {!importConsent && (
+          <div className="rounded-2xl overflow-hidden border-2 border-blue-600 bg-white shadow-sm">
+            <div className="px-6 sm:px-8 py-7" style={{ background: 'linear-gradient(135deg, #1B2B4B 0%, #243a63 100%)' }}>
+              <div className="flex items-center gap-2 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-3">
+                <Download className="w-4 h-4" />
+                {lang === 'es' ? 'Lo más rápido' : 'The fastest way'}
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">{c.cta.title}</h2>
+              <p className="text-blue-100 mt-3 leading-relaxed max-w-2xl">{c.cta.body}</p>
+            </div>
+            <div className="px-6 sm:px-8 py-6">
+              <ol className="grid sm:grid-cols-3 gap-4 mb-6">
+                {c.cta.steps.map((t, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <span className="flex-shrink-0 w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold flex items-center justify-center">{i + 1}</span>
+                    <span className="text-sm text-gray-700 pt-1">{t}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="flex items-center gap-4 flex-wrap">
+                <Link
+                  href="/agencias"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition"
+                >
+                  <Globe className="w-5 h-5" />
+                  {c.cta.button}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <button onClick={handleAddListing} className="text-sm text-gray-500 hover:text-gray-800 underline underline-offset-2">
+                  {c.cta.manual} {c.createBtn}
+                </button>
+              </div>
+            </div>
           </div>
         )}
+
+        {/* IMPORT: requested, in progress */}
+        {importPending && (
+          <div className="rounded-2xl border border-blue-200 bg-blue-50 px-6 sm:px-8 py-6">
+            <div className="flex items-start gap-3">
+              <Download className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <h2 className="text-lg font-bold text-gray-900">{c.progress.title}</h2>
+                <p className="text-sm text-gray-700 mt-1 leading-relaxed">{c.progress.body}</p>
+                {importWebsite && (
+                  <p className="text-sm text-gray-600 mt-3 flex items-center gap-2 flex-wrap">
+                    <Globe className="w-4 h-4 text-gray-400" />
+                    <span className="font-medium">{c.progress.website}:</span>
+                    <span className="break-all">{importWebsite}</span>
+                    <Link href="/agencias" className="text-blue-600 hover:underline ml-1">{c.progress.another}</Link>
+                  </p>
+                )}
+                <ol className="grid sm:grid-cols-4 gap-3 mt-5">
+                  {c.progress.steps.map((t, i) => {
+                    const complete = i === 0; // request received
+                    const current = i === 1; // we are importing
+                    return (
+                      <li key={i} className={`flex items-center gap-2 text-sm ${complete || current ? 'text-gray-900 font-medium' : 'text-gray-400'}`}>
+                        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs flex-shrink-0 ${complete ? 'bg-green-600 text-white' : current ? 'bg-blue-600 text-white' : 'bg-white border border-gray-300'}`}>
+                          {complete ? <Check className="w-3.5 h-3.5" /> : i + 1}
+                        </span>
+                        {t}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* IMPORT: finished, review the listings */}
+        {importDone && (
+          <div className="rounded-2xl border border-green-200 bg-green-50 px-6 py-5 flex items-start gap-3">
+            <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">{c.done.title}</h2>
+              <p className="text-sm text-gray-700 mt-1 leading-relaxed">{c.done.body}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          {[
+            { label: c.stats.live, value: liveCount, Icon: Home },
+            { label: c.stats.views, value: sum('views30'), Icon: Eye },
+            { label: c.stats.enquiries, value: sum('enquiries30'), Icon: MessageSquare },
+          ].map(({ label, value, Icon }) => (
+            <div key={label} className="bg-white rounded-xl border border-gray-200 px-4 sm:px-5 py-4">
+              <div className="flex items-center gap-2 text-gray-500 text-xs sm:text-sm">
+                <Icon className="w-4 h-4 flex-shrink-0" />
+                <span>{label}</span>
+              </div>
+              <p className="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">{fmt(value)}</p>
+            </div>
+          ))}
+        </div>
 
         {/* Unlimited note */}
         <div className="bg-white rounded-xl border border-gray-200 px-5 py-3 flex items-center gap-3">
@@ -291,6 +465,19 @@ export default function DashboardLandingPage() {
                 <p className="text-gray-400 text-sm">
                   {property.neighborhood && `${property.neighborhood}, `}{property.state}
                 </p>
+                {property.approval_status === 'approved' && (
+                  <p className="text-sm text-gray-600 mt-1.5 flex items-center gap-4 flex-wrap">
+                    <span className="flex items-center gap-1.5" title={`${fmt(stats[property.id]?.viewsTotal ?? 0)} ${c.perListing.total}`}>
+                      <Eye className="w-4 h-4 text-gray-400" />
+                      <strong>{fmt(stats[property.id]?.views30 ?? 0)}</strong> {c.perListing.views}
+                    </span>
+                    <span className="flex items-center gap-1.5" title={`${fmt(stats[property.id]?.enquiriesTotal ?? 0)} ${c.perListing.total}`}>
+                      <MessageSquare className="w-4 h-4 text-gray-400" />
+                      <strong>{fmt(stats[property.id]?.enquiries30 ?? 0)}</strong> {c.perListing.enquiries}
+                    </span>
+                    <span className="text-xs text-gray-400">{c.perListing.last30}</span>
+                  </p>
+                )}
                 {property.approval_status === 'pending' && (
                   <p className="text-xs text-gray-500 mt-1">{c.statusMsg.pending}</p>
                 )}
@@ -333,10 +520,48 @@ export default function DashboardLandingPage() {
           ))}
         </div>
 
-        {/* Footer note for professionals */}
-        {agentUser.company_name && (
-          <p className="text-xs text-gray-400 text-center">{c.unlimitedNote}</p>
-        )}
+        {/* Recent enquiries */}
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100">
+            <h2 className="text-base font-semibold text-gray-900">{c.recent.title}</h2>
+          </div>
+          {recent.length === 0 ? (
+            <div className="px-6 py-10 text-center">
+              <MessageSquare className="w-9 h-9 text-gray-300 mx-auto mb-3" />
+              <p className="text-sm text-gray-500 max-w-md mx-auto">{c.recent.empty}</p>
+            </div>
+          ) : (
+            recent.map((e, idx) => (
+              <div key={e.id} className={`px-6 py-4 ${idx !== recent.length - 1 ? 'border-b border-gray-100' : ''}`}>
+                <div className="flex items-start justify-between gap-4 flex-wrap">
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-900">{e.buyer_name}</p>
+                    {e.property_title && (
+                      <p className="text-xs text-gray-500 mt-0.5">{c.recent.about}: {e.property_title}</p>
+                    )}
+                  </div>
+                  <span className="text-xs text-gray-400 flex-shrink-0">
+                    {new Date(e.created_at).toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap line-clamp-3">{e.buyer_message || <span className="text-gray-400">{c.recent.noMsg}</span>}</p>
+                <div className="flex items-center gap-2 mt-3 flex-wrap">
+                  <a
+                    href={`mailto:${e.buyer_email}?subject=${encodeURIComponent(`Re: ${e.property_title ?? ''}`)}`}
+                    className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition"
+                  >
+                    {c.recent.reply}
+                  </a>
+                  {e.buyer_phone && (
+                    <a href={`tel:${e.buyer_phone}`} className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition">
+                      {c.recent.call}: {e.buyer_phone}
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
 
         {/* Stripe upgrade banner — commented out until monetisation is enabled
         <div

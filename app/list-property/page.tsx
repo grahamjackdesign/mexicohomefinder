@@ -20,7 +20,7 @@ import {
 
 const content = {
   en: {
-    badge: 'Free · Unlimited · No account needed to start',
+    badge: 'Free for 3 months · No account needed to start',
     heading: 'List Your Property on Mexico Home Finder',
     subheading: 'Reach thousands of US homeseekers actively looking for property in Mexico. It takes less than 5 minutes.',
     sections: {
@@ -71,7 +71,7 @@ const content = {
     required: '*',
     submit: 'Submit My Listing',
     submitting: 'Submitting...',
-    disclaimer: 'Your listing will be reviewed within 24 hours. Completely free — no card required.',
+    disclaimer: 'Your listing will be reviewed within 24 hours. Free for 3 months — no card required.',
     errors: {
       required: 'Please fill in all required fields.',
       photos: 'Please upload at least one photo.',
@@ -84,7 +84,7 @@ const content = {
     },
   },
   es: {
-    badge: 'Gratis · Ilimitado · Sin cuenta para empezar',
+    badge: 'Gratis por 3 meses · Sin cuenta para empezar',
     heading: 'Publica tu Propiedad en Mexico Home Finder',
     subheading: 'Llega a miles de compradores estadounidenses buscando propiedades en México. Tarda menos de 5 minutos.',
     sections: {
@@ -135,7 +135,7 @@ const content = {
     required: '*',
     submit: 'Enviar mi Propiedad',
     submitting: 'Enviando...',
-    disclaimer: 'Tu propiedad será revisada en 24 horas. Completamente gratis — sin tarjeta.',
+    disclaimer: 'Tu propiedad será revisada en 24 horas. Gratis por 3 meses — sin tarjeta.',
     errors: {
       required: 'Por favor completa todos los campos obligatorios.',
       photos: 'Por favor sube al menos una foto.',
