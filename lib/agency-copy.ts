@@ -84,12 +84,15 @@ export const copy = {
     ok: { t: '¡Gracias!', d: 'Recibimos tu solicitud. Te enviamos un correo para que crees tu contraseña y accedas a tu panel, donde verás tus propiedades antes de que se publiquen.' },
     faqTitle: 'Preguntas frecuentes',
     faq: [
+      { q: '¿Cuántas visitas mensuales recibe Mexico Home Finder?', a: 'Aproximadamente 11,000 visitas al mes.' },
+      { q: '¿Qué porcentaje de las visitas proviene de Estados Unidos y Canadá?', a: 'Más del 80%. Nuestro público son principalmente compradores y rentistas de Norteamérica que buscan propiedad en México.' },
       { q: '¿De verdad es gratis?', a: 'Sí. Publicar tus propiedades es gratis durante 3 meses.' },
       // CONFIRM: what happens after 3 months (paid plan? stays free?). Do not launch with a promise you haven't decided.
       { q: '¿Qué pasa después de los 3 meses?', a: 'Después de los 3 meses la tarifa anual es de $99 USD + IVA hasta 20 propiedades, $199 USD + IVA de 21 a 50 y $399 USD + IVA de 51 a 100. Te avisaremos antes de que termine el periodo y no se te cobra nada sin tu aceptación expresa. Nunca cobraremos por contactos ni comisiones.' },
       { q: '¿Cómo obtienen mis propiedades?', a: 'Con tu autorización, copiamos las propiedades publicadas en tu sitio web. Revisamos cada una antes de publicarla.' },
       { q: '¿Puedo controlar mis propiedades una vez publicadas?', a: 'Sí. Tienes control total de tu inventario desde tu panel: puedes editar fotos, textos, precios y amenidades, y eliminar cualquier propiedad en cualquier momento.' },
-      { q: '¿Quién recibe las consultas de los compradores?', a: 'Tú. Las consultas se envían directamente a tu correo. Nosotros recibimos una copia solo para medir qué tan bien funciona el sitio; nunca cobramos por contactos.' },
+      { q: '¿Las consultas llegan directamente al asesor dueño de la propiedad o pasan primero por su equipo comercial?', a: 'Llegan directamente al asesor que publicó la propiedad; no pasan por ningún equipo comercial nuestro. Nosotros recibimos una copia solo para control de calidad. Nunca cobramos por contactos.' },
+      { q: '¿Qué pasa con mis datos, fotos y propiedades si decido retirar mi inventario?', a: 'Se eliminan de inmediato si decides salir de la plataforma.' },
       // CONFIRM: freshness reminders and hiding of unconfirmed listings are not built yet. Ship this answer once they are.
       { q: '¿Cómo mantienen los anuncios al día?', a: 'Revisamos el inventario de forma regular y automática. Cuando una propiedad parece desactualizada, te enviamos un recordatorio por correo con un enlace para confirmar con un clic que sigue disponible, o para actualizarla o retirarla. Si no se confirma, la propiedad se oculta del sitio hasta que lo hagas; no se borra.' },
       { q: '¿Qué pasa si otra agencia ya publicó la misma propiedad?', a: 'En Mexico Home Finder cada propiedad la publica un solo broker. Por eso te pedimos que solo nos envíes propiedades que representas. Si dos agencias envían la misma propiedad, se publica la de la primera que la envió. Si crees que otra agencia envió una propiedad que tú representas, escríbenos y lo revisamos.' },
@@ -177,11 +180,14 @@ export const copy = {
     ok: { t: 'Thank you!', d: 'We’ve received your request. We’ve emailed you a link to set your password and open your dashboard, where you’ll see your properties before they go live.' },
     faqTitle: 'Frequently asked questions',
     faq: [
+      { q: 'How many monthly visits does Mexico Home Finder get?', a: 'Approximately 11,000 visits a month.' },
+      { q: 'What percentage of visits come from the US and Canada?', a: 'More than 80%. Our audience is mainly North American buyers and renters looking for property in Mexico.' },
       { q: 'Is it really free?', a: 'Yes. Listing your properties is free for 3 months.' },
       { q: 'What happens after 3 months?', a: 'After the 3 months the annual fee is $99 USD + IVA for up to 20 listings, $199 USD + IVA for 21 to 50 and $399 USD + IVA for 51 to 100. We’ll let you know before the period ends and you are never charged without your express agreement. We will never charge for leads or take commission.' },
       { q: 'How do you get my listings?', a: 'With your permission, we copy the properties published on your website. We review each one before it goes live.' },
       { q: 'Can I control my listings once they are published?', a: 'Yes. You have full control of your inventory from your dashboard: edit photos, text, prices and amenities, and delete any listing at any time.' },
-      { q: 'Who receives buyer enquiries?', a: 'You do. Enquiries go straight to your email. We receive a copy only to monitor how well the site is working; we never charge for leads.' },
+      { q: 'Do enquiries go straight to the listing agent, or through your sales team first?', a: 'They go directly to the agent who published the listing; they do not pass through any sales team of ours. We receive a copy for quality control only. We never charge for leads.' },
+      { q: 'What happens to my data, photos and listings if I decide to withdraw my inventory?', a: 'They are deleted immediately if you choose to leave the platform.' },
       { q: 'How do you keep listings up to date?', a: 'We review the inventory regularly and automatically. When a listing looks out of date, we email you a reminder with a one-click link to confirm it is still available, or to update or remove it. If it is not confirmed, the listing is hidden from the site until you do; it is not deleted.' },
       { q: 'What if another agency has already listed the same property?', a: 'On Mexico Home Finder each property is listed by one broker only. That is why we ask you to send us only properties you represent. If two agencies submit the same property, the first to submit is the one we publish. If you believe another agency has submitted a property you represent, write to us and we will look into it.' },
       { q: 'Do I need to be an AMPI member?', a: 'No. It’s open to agencies, brokers and independent agents with their own website.' },
