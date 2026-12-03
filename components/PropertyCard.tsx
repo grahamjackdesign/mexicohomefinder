@@ -7,6 +7,7 @@ import { Bed, Bath, Square, MapPin, ChevronLeft, ChevronRight } from 'lucide-rea
 import { Property } from '@/lib/supabase';
 import NewListingBadge from './NewListingBadge';
 import Price from '@/components/Price';
+import { effectiveStatus, STATUS_LABELS, statusColour } from '@/lib/listing-status';
 
 interface PropertyCardProps {
   property: Property;
@@ -136,12 +137,13 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
         <div className="absolute top-3 left-3">
           <span
             className={`px-3 py-1 text-xs font-normal tracking-wide rounded-full text-white ${
-              property.listing_type === 'sale'
+              statusColour(effectiveStatus(property)) ??
+              (property.listing_type === 'sale'
                 ? 'bg-[var(--brand-accent)]'
-                : 'bg-[var(--brand-accent-2)]'
+                : 'bg-[var(--brand-accent-2)]')
             }`}
           >
-            {property.listing_type === 'sale' ? 'For Sale' : 'For Rent'}
+            {STATUS_LABELS.en[effectiveStatus(property)]}
           </span>
         </div>
 

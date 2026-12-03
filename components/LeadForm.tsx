@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Property } from '@/lib/supabase';
 import { Send, CheckCircle, Loader2, Phone, Mail, MessageCircle } from 'lucide-react';
 import { toWhatsAppNumber } from '@/lib/phone';
+import { effectiveStatus, isClosed, STATUS_LABELS } from '@/lib/listing-status';
 
 type Props = {
   property: Property;
@@ -79,6 +80,21 @@ export default function LeadForm({ property }: Props) {
       setIsSubmitting(false);
     }
   };
+
+  const marketStatus = effectiveStatus(property);
+  if (isClosed(marketStatus)) {
+    return (
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 text-center">
+        <h3 className="text-xl font-bold text-primary mb-2">
+          This property is {STATUS_LABELS.en[marketStatus].toLowerCase()}
+        </h3>
+        <p className="text-gray-600 mb-4">It is no longer available. Browse similar properties below or search for something else.</p>
+        <a href={property.listing_type === 'rent' ? '/rentals' : '/properties'} className="text-secondary hover:text-secondary-dark font-medium">
+          Browse available properties
+        </a>
+      </div>
+    );
+  }
 
   if (isSubmitted) {
     return (

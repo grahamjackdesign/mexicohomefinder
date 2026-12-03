@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { adminFetch } from '@/lib/admin-fetch';
+import { allowedStatuses, effectiveStatus, STATUS_LABELS, statusColour, type ListingStatus } from '@/lib/listing-status';
 import {
   CheckCircle, XCircle, Clock, AlertCircle,
   ChevronDown, ChevronUp, LogOut, Home, MapPin, Eye,
@@ -48,6 +49,7 @@ type Property = {
   price: number;
   currency: string;
   listing_type: string;
+  listing_status?: string | null;
   property_category: string;
   bedrooms: number;
   bathrooms: number;
@@ -253,6 +255,22 @@ export default function AdminPropertiesPage() {
     setProcessing(null);
   };
 
+  const handleStatusChange = async (id: string, source: 'mhf' | 'quicklist', next: ListingStatus) => {
+    const set = source === 'quicklist' ? setQuicklist : setProperties;
+    const prevRow = (source === 'quicklist' ? quicklist : properties).find(p => p.id === id);
+    const prev = prevRow?.listing_status ?? null;
+    set(list => list.map(p => (p.id === id ? { ...p, listing_status: next } : p)));
+    const res = await adminFetch('/api/admin/listing-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, listing_status: next }),
+    });
+    if (!res.ok) {
+      set(list => list.map(p => (p.id === id ? { ...p, listing_status: prev } : p)));
+      alert('Could not update the status.');
+    }
+  };
+
   const handleDecision = async (id: string, source: 'mhf' | 'quicklist') => {
     const dec = source === 'quicklist' ? qlDecisions[id] : decisions[id];
     if (!dec?.action || !dec?.reason) {
@@ -381,6 +399,11 @@ export default function AdminPropertiesPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          {property.approval_status === 'approved' && (
+            <span className={`px-3 py-1 rounded-full text-sm text-white ${statusColour(effectiveStatus(property)) ?? (property.listing_type === 'rent' ? 'bg-blue-600' : 'bg-green-600')}`}>
+              {STATUS_LABELS.en[effectiveStatus(property)]}
+            </span>
+          )}
           {getStatusBadge(property.approval_status)}
           {expanded === property.id ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
         </div>
@@ -428,6 +451,21 @@ export default function AdminPropertiesPage() {
                 <CheckCircle className="w-4 h-4" />
                 Approve — publish on MHF
               </button>
+            )}
+            {property.approval_status === 'approved' && (
+              <div className="flex items-center gap-3">
+                <label className="text-xs text-gray-400" htmlFor={`ms-${property.id}`}>Market status</label>
+                <select
+                  id={`ms-${property.id}`}
+                  value={effectiveStatus(property)}
+                  onChange={(e) => handleStatusChange(property.id, source, e.target.value as ListingStatus)}
+                  className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-white"
+                >
+                  {allowedStatuses(property.listing_type).map((s) => (
+                    <option key={s} value={s}>{STATUS_LABELS.en[s]}</option>
+                  ))}
+                </select>
+              </div>
             )}
             {property.approval_status === 'approved' && (
               <p className="text-xs text-gray-400">This property is live. You can still take action:</p>

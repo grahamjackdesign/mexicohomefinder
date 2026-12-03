@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PropertyDetailClient from './PropertyDetailClient';
 import { Metadata } from 'next';
+import { effectiveStatus, isClosed, excludeClosed } from '@/lib/listing-status';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -63,15 +64,16 @@ export default async function PropertyDetailPage({ params }: Props) {
     description: property.description_en || property.description,
   };
 
-  const { data: similarData } = await supabaseServer
-    .from('properties')
-    .select('*')
-    .eq('status', 'active')
-    .neq('id', id)
-    .eq('listing_type', property.listing_type)
-    .gte('price', property.price * 0.7)
-    .lte('price', property.price * 1.3)
-    .limit(4);
+  const { data: similarData } = await excludeClosed(
+    supabaseServer
+      .from('properties')
+      .select('*')
+      .eq('status', 'active')
+      .neq('id', id)
+      .eq('listing_type', property.listing_type)
+      .gte('price', property.price * 0.7)
+      .lte('price', property.price * 1.3)
+  ).limit(4);
 
   const similarProperties = (similarData || []).map((p: any) => ({
     ...p,
@@ -99,7 +101,7 @@ export default async function PropertyDetailPage({ params }: Props) {
       '@type': 'Offer',
       price: property.price,
       priceCurrency: property.currency || 'USD',
-      availability: 'https://schema.org/InStock',
+      availability: isClosed(effectiveStatus(property)) ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
     },
     address: {
       '@type': 'PostalAddress',

@@ -60,6 +60,7 @@ export type Property = {
   latitude?: number;
   longitude?: number;
   status: string;
+  listing_status?: string | null;
   featured: boolean;
   images: string[];
   parking?: string;

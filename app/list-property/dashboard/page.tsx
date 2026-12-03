@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { allowedStatuses, effectiveStatus, STATUS_LABELS, type ListingStatus } from '@/lib/listing-status';
 import { LogOut, User, Home, Plus, Eye, Edit, CheckCircle, AlertCircle, XCircle, Clock, Globe, MessageSquare, ArrowRight, Download, Check } from 'lucide-react';
 
 const copy = {
@@ -13,6 +14,8 @@ const copy = {
     listings: 'Your listings',
     createBtn: 'List a property',
     editBtn: 'Edit',
+    marketStatus: 'Market status',
+    statusError: 'Could not update the status. Please try again.',
     viewBtn: 'View on site',
     logout: 'Sign out',
     noListingsYet: 'No listings yet',
@@ -72,6 +75,8 @@ const copy = {
     listings: 'Tus publicaciones',
     createBtn: 'Publicar una propiedad',
     editBtn: 'Editar',
+    marketStatus: 'Estado en el mercado',
+    statusError: 'No se pudo actualizar el estado. Inténtalo de nuevo.',
     viewBtn: 'Ver en el sitio',
     logout: 'Cerrar sesión',
     noListingsYet: 'Sin publicaciones aún',
@@ -133,6 +138,8 @@ type PropertyData = {
   neighborhood: string;
   state: string;
   status: 'draft' | 'pending' | 'active' | 'rejected';
+  listing_type?: 'sale' | 'rent';
+  listing_status?: string | null;
   approval_status: 'pending' | 'approved' | 'resubmit' | 'rejected';
   rejection_reason?: string;
 };
@@ -217,7 +224,7 @@ export default function DashboardLandingPage() {
       // Get their properties
       const { data: propertiesData } = await supabase
         .from('properties')
-        .select('id, title, neighborhood, state, status, approval_status, rejection_reason')
+        .select('id, title, neighborhood, state, status, approval_status, rejection_reason, listing_type, listing_status')
         .eq('agent_user_id', agentUserData.id)
         .order('created_at', { ascending: false });
 
@@ -227,6 +234,23 @@ export default function DashboardLandingPage() {
       console.error('Error checking user:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (id: string, next: ListingStatus) => {
+    const previous = properties.find((p) => p.id === id)?.listing_status ?? null;
+    setProperties((list) => list.map((p) => (p.id === id ? { ...p, listing_status: next } : p)));
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch(`/api/agent/properties/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
+        body: JSON.stringify({ listing_status: next }),
+      });
+      if (!res.ok) throw new Error('failed');
+    } catch {
+      setProperties((list) => list.map((p) => (p.id === id ? { ...p, listing_status: previous } : p)));
+      alert(c.statusError);
     }
   };
 
@@ -498,7 +522,20 @@ export default function DashboardLandingPage() {
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
+                {property.approval_status === 'approved' && property.status === 'active' && (
+                  <select
+                    value={effectiveStatus(property)}
+                    onChange={(e) => handleStatusChange(property.id, e.target.value as ListingStatus)}
+                    aria-label={c.marketStatus}
+                    title={c.marketStatus}
+                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-white hover:bg-gray-50 transition"
+                  >
+                    {allowedStatuses(property.listing_type).map((s) => (
+                      <option key={s} value={s}>{STATUS_LABELS[lang][s]}</option>
+                    ))}
+                  </select>
+                )}
                 <button
                   onClick={() => router.push(`/list-property/dashboard/properties/${property.id}`)}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition"

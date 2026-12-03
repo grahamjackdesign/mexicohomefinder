@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Property } from '@/lib/supabase';
 import PropertyCard from '@/components/PropertyCard';
 import LeadForm from '@/components/LeadForm';
+import { effectiveStatus, STATUS_LABELS, statusColour } from '@/lib/listing-status';
 import { useSwipeable } from 'react-swipeable';
 import {
   ChevronLeft,
@@ -204,12 +205,13 @@ export default function PropertyDetailClient({
                 <div className="flex items-center gap-3 mb-2">
                   <span
                     className={`px-3 py-1 text-sm font-bold rounded-lg text-white ${
-                      property.listing_type === 'sale'
+                      statusColour(effectiveStatus(property)) ??
+                      (property.listing_type === 'sale'
                         ? 'bg-green-600'
-                        : 'bg-blue-600'
+                        : 'bg-blue-600')
                     }`}
                   >
-                    {property.listing_type === 'sale' ? 'For Sale' : 'For Rent'}
+                    {STATUS_LABELS.en[effectiveStatus(property)]}
                   </span>
                   {property.featured && (
                     <span className="px-3 py-1 text-sm font-bold rounded-lg bg-yellow-400 text-yellow-900">

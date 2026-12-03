@@ -1,6 +1,7 @@
 // MexicoHomeFinder Homepage - US Buyer Focused Design
 // New Color Scheme: Cream background, Terracotta & Blue accents, Dark blue text
 
+import { excludeClosed } from '@/lib/listing-status';
 import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
@@ -86,13 +87,14 @@ const latestPostsQuery = `*[_type == "post"] | order(publishedAt desc)[0...4] {
 
 export default async function HomePage() {
   // Fetch featured properties (only approved for MHF)
-  const { data: featuredProperties } = await supabaseServer
-    .from('properties')
-    .select('*')
-    .eq('status', 'active')
-    .eq('featured', true)
-    .eq('show_on_mhf', true)
-    .limit(6);
+  const { data: featuredProperties } = await excludeClosed(
+    supabaseServer
+      .from('properties')
+      .select('*')
+      .eq('status', 'active')
+      .eq('featured', true)
+      .eq('show_on_mhf', true)
+  ).limit(6);
 
   // Use English translations where available
   const featuredPropertiesEn = (featuredProperties || []).map((p: any) => ({

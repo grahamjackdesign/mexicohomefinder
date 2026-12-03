@@ -1,3 +1,4 @@
+import { excludeClosed } from '@/lib/listing-status';
 import { Suspense } from 'react';
 import { supabaseServer } from '@/lib/supabase';
 import Header from '@/components/Header';
@@ -80,13 +81,15 @@ async function getAvailableLocations() {
 }
 
 async function getProperties(searchParams: SearchParams) {
-  let query = supabaseServer
-    .from('properties')
-    .select('*', { count: 'exact' })
-    .eq('status', 'active')
-    .eq('show_on_mhf', true)
-    .order('featured', { ascending: false })
-    .order('created_at', { ascending: false });
+  let query = excludeClosed(
+    supabaseServer
+      .from('properties')
+      .select('*', { count: 'exact' })
+      .eq('status', 'active')
+      .eq('show_on_mhf', true)
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false })
+  );
 
   // State filter
   if (searchParams.state) {
@@ -186,6 +189,7 @@ async function getAllMapCoordinates(q?: string) {
     .eq('show_on_mhf', true)
     .not('latitude', 'is', null)
     .not('longitude', 'is', null);
+  mapQuery = excludeClosed(mapQuery);
 
   if (q && cleanPlace(q)) mapQuery = mapQuery.or(placeOrFilter(q));
   const { data } = await mapQuery;
