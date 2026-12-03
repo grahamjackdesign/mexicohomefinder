@@ -107,6 +107,24 @@ export default function AgenciasClient() {
         </div>
       </section>
 
+      {/* Mission: curated, un-duplicated listings */}
+      <section className={`${panel} bg-[var(--brand-wash)]`}>
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <h2 className="text-3xl sm:text-5xl font-light mb-4">{c.missionTitle}</h2>
+            <p className="text-lg text-[var(--brand-muted)] leading-relaxed">{c.missionIntro}</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {c.mission.map((m) => (
+              <div key={m.t} className="rounded-[var(--radius-card)] bg-[var(--brand-surface)] p-8">
+                <h3 className="text-xl font-normal mb-3">{m.t}</h3>
+                <p className="text-[var(--brand-muted)] leading-relaxed">{m.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* How it works */}
       <section id="how" className={`${panel} bg-[var(--brand-surface)]`}>
         <div className="max-w-6xl mx-auto">

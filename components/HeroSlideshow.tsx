@@ -219,9 +219,10 @@ export default function HeroSlideshow() {
             className="text-lg sm:text-xl font-light text-white/90 mb-10 max-w-2xl hero-fade-in"
             style={{ animationDelay: '0.2s' }}
           >
-            The trusted platform connecting American and Canadian Homeseekers with verified
-            Mexican real estate agents. From beachfront condos to colonial
-            homes, find your perfect property with expert guidance.
+            One broker, one property: every home is listed once, by the broker who represents
+            it. No duplicates, no stale listings. We curate our inventory regularly and
+            automatically, so what you see is really available. From beachfront condos to
+            colonial homes.
           </p>
 
           {/* AI Search */}
