@@ -26,6 +26,8 @@ export const copy = {
       { t: 'Después de 3 meses', d: 'Si el sitio te ha traído beneficios, te proponemos una tarifa anual modesta para seguir publicando. Si no, retiramos tus propiedades y no pagas nada.' },
     ],
     bizNote: 'Nunca cobramos por contactos ni comisiones. No se cobra nada sin tu aceptación expresa.',
+    trafficTitle: 'Nuestro tráfico',
+    trafficAlt: 'Google Analytics 4 de mexicohomefinder.com',
     worksTitle: 'Así funciona el sitio',
     worksSub: 'Simple para el comprador, directo para ti.',
     works: [
@@ -107,6 +109,8 @@ export const copy = {
       { t: 'After 3 months', d: 'If the site has brought you benefit, we will offer a modest annual fee to stay listed. If not, we take your listings down and you pay nothing.' },
     ],
     bizNote: 'We never charge for leads or take commission. Nothing is charged without your express agreement.',
+    trafficTitle: 'Our Traffic',
+    trafficAlt: 'Google Analytics 4 for mexicohomefinder.com',
     worksTitle: 'How the site works',
     worksSub: 'Simple for the buyer, direct for you.',
     works: [

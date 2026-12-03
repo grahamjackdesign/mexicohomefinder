@@ -142,6 +142,19 @@ export default function AgenciasClient() {
             </div>
             <p className="text-center text-sm text-[var(--brand-muted)] mt-8">{c.bizNote}</p>
           </div>
+
+          {/* Traffic: GA4 screenshot */}
+          <div className="mt-8 rounded-[var(--radius-card)] bg-[var(--brand-bg)] p-8 sm:p-10">
+            <div className="max-w-3xl mx-auto text-center mb-10">
+              <h3 className="text-2xl sm:text-3xl font-light">{c.trafficTitle}</h3>
+            </div>
+            <img
+              src="/google_analytics.png"
+              alt={c.trafficAlt}
+              className="w-full rounded-[calc(var(--radius-card)-8px)]"
+              loading="lazy"
+            />
+          </div>
         </div>
       </section>
 
