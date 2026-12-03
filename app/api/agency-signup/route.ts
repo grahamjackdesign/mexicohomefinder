@@ -16,6 +16,7 @@ const schema = z.object({
   email: z.string().trim().email().max(200),
   phone: z.string().trim().min(6).max(40),
   website: z.string().trim().min(3).max(300),
+  whatsapp: z.boolean().default(false),
   consent: z.literal(true),
   lang: z.enum(['es', 'en']).default('es'),
   company: z.string().optional(), // honeypot
@@ -171,6 +172,16 @@ export async function POST(req: NextRequest) {
     .eq('id', signup.id);
   if (updErr) console.error('agency_signups update error (run sql/agency_accounts.sql?):', updErr);
 
+  // Separate best-effort writes so signups still work if sql/whatsapp_flag.sql hasn't been run yet.
+  if (d.whatsapp) {
+    const { error: waErr } = await supabaseAdmin.from('agency_signups').update({ whatsapp: true }).eq('id', signup.id);
+    if (waErr) console.error('agency_signups whatsapp update error (run sql/whatsapp_flag.sql?):', waErr);
+    if (account.agentUserId && account.status === 'created') {
+      const { error: waErr2 } = await supabaseAdmin.from('agent_users').update({ whatsapp: true }).eq('id', account.agentUserId);
+      if (waErr2) console.error('agent_users whatsapp update error:', waErr2);
+    }
+  }
+
   const match = domainMatch(email, website);
   const matchNote =
     match === 'match'
@@ -187,7 +198,7 @@ export async function POST(req: NextRequest) {
       replyTo: d.email,
       subject: `New agency signup: ${d.agencyName}`.replace(/[\r\n]+/g, ' '),
       html: `<h2>New agency signup (free 3 months)</h2>
-<p><strong>${esc(d.agencyName)}</strong><br/>${esc(d.firstName)} ${esc(d.lastName)}<br/>${esc(d.email)}<br/>${esc(d.phone)}<br/><a href="${esc(website)}">${esc(website)}</a></p>
+<p><strong>${esc(d.agencyName)}</strong><br/>${esc(d.firstName)} ${esc(d.lastName)}<br/>${esc(d.email)}<br/>${esc(d.phone)}${d.whatsapp ? ' (WhatsApp)' : ''}<br/><a href="${esc(website)}">${esc(website)}</a></p>
 <p>Consent to import listings: <strong>yes</strong> (terms ${esc(AGENCY_TERMS_VERSION)}, ${esc(d.lang)})</p>
 <p>Account: <strong>${esc(account.status)}</strong>. ${esc(matchNote)}</p>`,
     });

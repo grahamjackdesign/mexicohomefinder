@@ -17,6 +17,7 @@ export default function AgenciasClient() {
 
   const [form, setForm] = useState({ agencyName: '', firstName: '', lastName: '', email: '', phone: '', website: '', company: '' });
   const [consent, setConsent] = useState(false);
+  const [whatsapp, setWhatsapp] = useState(false);
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
   const [open, setOpen] = useState<number | null>(null);
@@ -46,7 +47,7 @@ export default function AgenciasClient() {
       const res = await fetch('/api/agency-signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, consent: true, lang, utm }),
+        body: JSON.stringify({ ...form, whatsapp, consent: true, lang, utm }),
       });
       if (res.ok) {
         (window as any).dataLayer?.push({ event: 'generate_lead', form: 'agencias' });
@@ -304,6 +305,10 @@ export default function AgenciasClient() {
                 </div>
                 <input className={input} type="email" placeholder={c.f.email} aria-label={c.f.email} value={form.email} onChange={set('email')} autoComplete="email" />
                 <input className={input} type="tel" placeholder={c.f.phone} aria-label={c.f.phone} value={form.phone} onChange={set('phone')} autoComplete="tel" />
+                <label className="flex gap-3 items-center -mt-1 cursor-pointer">
+                  <input type="checkbox" checked={whatsapp} onChange={(e) => setWhatsapp(e.target.checked)} className="w-5 h-5 shrink-0 accent-[var(--brand-accent)]" />
+                  <span className="text-sm text-[var(--brand-muted)]">{c.f.wa}</span>
+                </label>
                 <input className={input} type="text" inputMode="url" placeholder={c.f.urlPh} aria-label={c.f.url} value={form.website} onChange={set('website')} autoComplete="url" />
                 {/* honeypot */}
                 <input type="text" name="company" tabIndex={-1} autoComplete="off" value={form.company} onChange={set('company')} className="hidden" aria-hidden="true" />

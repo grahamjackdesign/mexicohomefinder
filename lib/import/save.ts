@@ -44,6 +44,21 @@ export async function saveImportedDraft(
   }
   if (images.length < 4 && !warnings.some((w) => w.startsWith('Only'))) warnings.push(`Only ${images.length} photos could be copied.`);
 
+  // Was the signup phone ticked as WhatsApp? Best-effort lookup so imports keep working before the migration runs.
+  let contactWhatsapp = false;
+  try {
+    const { data: wa, error: waErr } = await supabaseAdmin
+      .from('agency_signups')
+      .select('whatsapp')
+      .eq('agent_user_id', signup.agent_user_id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    contactWhatsapp = !waErr && Boolean(wa?.whatsapp);
+  } catch {
+    contactWhatsapp = false;
+  }
+
   const { data, error } = await supabaseAdmin
     .from('properties')
     .insert({
@@ -59,6 +74,7 @@ export async function saveImportedDraft(
       contact_name: `${signup.first_name} ${signup.last_name}`,
       contact_email: signup.email,
       contact_phone: signup.phone,
+      ...(contactWhatsapp ? { contact_whatsapp: true } : {}),
     })
     .select('id, title')
     .single();

@@ -75,6 +75,11 @@ export type Property = {
   year_construction?: number;
   google_maps_link?: string;
   video_url?: string;
+  // Listing agent / broker contact
+  contact_name?: string;
+  contact_phone?: string;
+  contact_email?: string;
+  contact_whatsapp?: boolean;
   // Amenities
   has_spa?: boolean;
   has_padel_court?: boolean;

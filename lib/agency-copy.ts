@@ -70,7 +70,7 @@ export const copy = {
     formTitle: 'Empieza hoy',
     formSub: 'Déjanos tus datos y nos encargamos del resto.',
     f: {
-      agency: 'Nombre de tu agencia', first: 'Nombre', last: 'Apellido', email: 'Correo electrónico', phone: 'Teléfono / WhatsApp',
+      agency: 'Nombre de tu agencia', first: 'Nombre', last: 'Apellido', email: 'Correo electrónico', phone: 'Teléfono / WhatsApp', wa: 'Este número tiene WhatsApp',
       url: 'Sitio web de tu agencia', urlPh: 'www.tuagencia.com',
       consent: 'Autorizo a Mexico Home Finder a copiar las propiedades publicadas en el sitio web indicado —incluyendo fotografías, descripciones y precios— y a publicarlas en MexicoHomeFinder.com. Confirmo que tengo facultades para dar esta autorización en nombre de mi agencia y que cuento con los derechos sobre ese contenido.',
       terms: 'Ver Términos y Condiciones', privacy: 'Aviso de Privacidad',
@@ -163,7 +163,7 @@ export const copy = {
     formTitle: 'Start today',
     formSub: 'Leave your details and we’ll take care of the rest.',
     f: {
-      agency: 'Your agency name', first: 'First name', last: 'Last name', email: 'Email', phone: 'Phone / WhatsApp',
+      agency: 'Your agency name', first: 'First name', last: 'Last name', email: 'Email', phone: 'Phone / WhatsApp', wa: 'This number is on WhatsApp',
       url: 'Your agency website', urlPh: 'www.youragency.com',
       consent: 'I authorise Mexico Home Finder to copy the properties published on the website above — including photographs, descriptions and prices — and to publish them on MexicoHomeFinder.com. I confirm I have the authority to give this permission on behalf of my agency and that I hold the rights to that content.',
       terms: 'View Terms and Conditions', privacy: 'Privacy Notice',

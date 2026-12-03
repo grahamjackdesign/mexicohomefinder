@@ -2,13 +2,29 @@
 
 import { useState } from 'react';
 import { Property } from '@/lib/supabase';
-import { Send, CheckCircle, Loader2 } from 'lucide-react';
+import { Send, CheckCircle, Loader2, Phone, Mail, MessageCircle } from 'lucide-react';
+import { toWhatsAppNumber } from '@/lib/phone';
 
 type Props = {
   property: Property;
 };
 
 export default function LeadForm({ property }: Props) {
+  const agentName = property.contact_name?.trim();
+  const agentPhone = property.contact_phone?.trim();
+  const agentEmail = property.contact_email?.trim();
+  const waNumber = property.contact_whatsapp ? toWhatsAppNumber(agentPhone) : null;
+  const waHref = waNumber
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`Hi, I'm interested in this property: ${property.title}`)}`
+    : null;
+  const hasAgent = Boolean(agentName || agentPhone || agentEmail);
+  const agentInitials = (agentName || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -95,13 +111,69 @@ export default function LeadForm({ property }: Props) {
   return (
     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
       {/* Header */}
-      <div className="bg-primary p-6">
-        <h3 className="text-xl font-bold text-white mb-1">
+      <div className="bg-primary px-6 pt-6 pb-5">
+        <h3 className="text-xl font-bold text-white">
           Interested in this property?
         </h3>
-        <p className="text-gray-300 text-sm">
-          Contact a local expert for more information
-        </p>
+
+        {hasAgent ? (
+          <div className="mt-4 flex items-center gap-3 rounded-xl bg-white/10 border border-white/10 p-3">
+            <div
+              className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-white font-semibold text-sm tracking-wide"
+              style={{ backgroundColor: 'var(--brand-accent)' }}
+              aria-hidden="true"
+            >
+              {agentInitials || <Phone className="w-4 h-4" />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] uppercase tracking-widest text-gray-400 leading-none mb-1">
+                Listing agent
+              </p>
+              {agentName && (
+                <p className="text-white font-semibold leading-tight truncate">
+                  {agentName}
+                </p>
+              )}
+              <div className="mt-1.5 flex flex-col gap-0.5 text-sm">
+                {agentPhone && (
+                  <a
+                    href={`tel:${agentPhone.replace(/[^\d+]/g, '')}`}
+                    className="inline-flex items-center gap-2 text-gray-200 hover:text-white transition-colors min-w-0"
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+                    <span className="truncate">{agentPhone}</span>
+                  </a>
+                )}
+                {agentEmail && (
+                  <a
+                    href={`mailto:${agentEmail}`}
+                    className="inline-flex items-center gap-2 text-gray-200 hover:text-white transition-colors min-w-0"
+                  >
+                    <Mail className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+                    <span className="truncate">{agentEmail}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+            {waHref && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                title="Chat on WhatsApp"
+                className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-white hover:brightness-110 transition"
+                style={{ backgroundColor: '#25D366' }}
+              >
+                <MessageCircle className="w-5 h-5" />
+              </a>
+            )}
+          </div>
+        ) : (
+          <p className="text-gray-300 text-sm mt-1">
+            Contact a local expert for more information
+          </p>
+        )}
       </div>
 
       {/* Form */}
