@@ -4,10 +4,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { adminFetch } from '@/lib/admin-fetch';
+import QuickEditModal from '@/components/admin/QuickEditModal';
 import { allowedStatuses, effectiveStatus, STATUS_LABELS, statusColour, type ListingStatus } from '@/lib/listing-status';
 import {
   CheckCircle, XCircle, Clock, AlertCircle,
-  ChevronDown, ChevronUp, LogOut, Home, MapPin, Eye,
+  ChevronDown, ChevronUp, LogOut, Home, MapPin, Eye, Pencil,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -255,6 +256,14 @@ export default function AdminPropertiesPage() {
     setProcessing(null);
   };
 
+  const [editing, setEditing] = useState<Property | null>(null);
+  const applyUpdate = (u: any) => {
+    const merge = (list: Property[]) => list.map(p => (p.id === u.id ? { ...p, ...u } : p));
+    setProperties(merge);
+    setQuicklist(merge);
+    setUnlisted(merge);
+  };
+
   const handleStatusChange = async (id: string, source: 'mhf' | 'quicklist', next: ListingStatus) => {
     const set = source === 'quicklist' ? setQuicklist : setProperties;
     const prevRow = (source === 'quicklist' ? quicklist : properties).find(p => p.id === id);
@@ -452,6 +461,13 @@ export default function AdminPropertiesPage() {
                 Approve — publish on MHF
               </button>
             )}
+            <button
+              onClick={() => setEditing(property)}
+              className="flex items-center gap-2 px-4 py-2 border border-gray-200 hover:bg-gray-50 text-sm font-medium rounded-lg transition"
+            >
+              <Pencil className="w-4 h-4" />
+              Quick edit
+            </button>
             {property.approval_status === 'approved' && (
               <div className="flex items-center gap-3">
                 <label className="text-xs text-gray-400" htmlFor={`ms-${property.id}`}>Market status</label>
@@ -541,6 +557,13 @@ export default function AdminPropertiesPage() {
               ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               : <><CheckCircle className="w-3.5 h-3.5" />&nbsp;Publish to MHF</>
             }
+          </button>
+          <button
+            onClick={() => setEditing(property)}
+            className="flex items-center justify-center px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition"
+            title="Quick edit"
+          >
+            <Pencil className="w-3.5 h-3.5" />
           </button>
           <a
             href={`/properties/${property.id}`}
@@ -815,6 +838,9 @@ export default function AdminPropertiesPage() {
         )}
 
       </main>
+      {editing && (
+        <QuickEditModal property={editing} onClose={() => setEditing(null)} onSaved={applyUpdate} />
+      )}
     </div>
   );
 }
