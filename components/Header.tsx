@@ -56,7 +56,7 @@ export default function Header() {
             <nav className="hidden md:flex items-center gap-1">
               <Link href="/rentals" className={linkClass}>Browse Rentals</Link>
               <Link href="/properties" className={linkClass}>Browse Sales</Link>
-              <Link href="/#buying-guide" className={linkClass}>Buying Guide</Link>
+              <Link href="/blog" className={linkClass}>Articles</Link>
               <Link href="/#contact-form" className={linkClass}>Contact</Link>
               <button
                 onClick={() => router.push('/agencias')}
@@ -101,7 +101,7 @@ export default function Header() {
                 ['/rentals', 'Browse Rentals'],
                 ['/properties', 'Browse Sales'],
                 ['/properties?state=Guanajuato&municipality=San Miguel de Allende', 'San Miguel de Allende'],
-                ['/#buying-guide', 'Buying Guide'],
+                ['/blog', 'Articles'],
                 ['/#contact-form', 'Contact'],
               ].map(([href, label]) => (
                 <Link
