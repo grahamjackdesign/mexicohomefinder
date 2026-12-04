@@ -229,6 +229,9 @@ export default function PropertyDetailClient({
                     {property.state && `, ${property.state}`}
                   </p>
                 )}
+                {property.mhf_ref && (
+                  <p className="mt-1 text-xs tracking-wide text-gray-400">Ref: {property.mhf_ref}</p>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <button

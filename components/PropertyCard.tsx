@@ -207,6 +207,9 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
               {property.sqft.toLocaleString()}
             </span>
           )}
+          {property.mhf_ref && (
+            <span className="ml-auto text-[11px] tracking-wide text-gray-400">{property.mhf_ref}</span>
+          )}
         </div>
       </div>
     </Link>
