@@ -98,6 +98,10 @@ export default function AdminPropertiesPage() {
   // Live count from DB
   const [liveCount, setLiveCount] = useState(0);
 
+  // Tab counts from DB
+  const [mhfCounts, setMhfCounts] = useState<Record<string, number>>({});
+  const [qlCounts, setQlCounts] = useState<Record<string, number>>({});
+
   // Agents
   const [agents, setAgents] = useState<Agent[]>([]);
   const [agentsLoading, setAgentsLoading] = useState(false);
@@ -116,7 +120,7 @@ export default function AdminPropertiesPage() {
       router.push('/');
       return;
     }
-    await Promise.all([loadProperties(), loadQuicklist(), loadUnlisted(0), loadLiveCount(), loadAgents()]);
+    await Promise.all([loadProperties(), loadQuicklist(), loadUnlisted(0), loadLiveCount(), loadCounts(), loadAgents()]);
     setLoading(false);
   };
 
@@ -144,8 +148,39 @@ export default function AdminPropertiesPage() {
     const { count } = await supabase
       .from('properties')
       .select('*', { count: 'exact', head: true })
-      .eq('show_on_mhf', true);
+      .eq('show_on_mhf', true)
+      .eq('status', 'active');
     if (count !== null) setLiveCount(count);
+  };
+
+  // Tab badges come from the DB, never from the fetched arrays:
+  // those are capped (1000 / 500) and silently stop growing.
+  const loadCounts = async () => {
+    const states = ['pending', 'approved', 'resubmit', 'rejected'];
+
+    const countFor = async (panel: 'mhf' | 'quicklist', approval?: string) => {
+      let q = supabase.from('properties').select('*', { count: 'exact', head: true });
+      q = panel === 'mhf'
+        ? q.eq('site', 'mexico-home-finder')
+        : q.eq('is_public_listing', true);
+      if (approval) q = q.eq('approval_status', approval);
+      const { count } = await q;
+      return count ?? 0;
+    };
+
+    const build = async (panel: 'mhf' | 'quicklist') => {
+      const [all, ...byState] = await Promise.all([
+        countFor(panel),
+        ...states.map(st => countFor(panel, st)),
+      ]);
+      const out: Record<string, number> = { all };
+      states.forEach((st, i) => { out[st] = byState[i]; });
+      return out;
+    };
+
+    const [mhf, ql] = await Promise.all([build('mhf'), build('quicklist')]);
+    setMhfCounts(mhf);
+    setQlCounts(ql);
   };
 
   const loadAgents = async () => {
@@ -252,6 +287,8 @@ export default function AdminPropertiesPage() {
         if (source === 'quicklist') setQuicklist(prev => prev.map(update));
         else setProperties(prev => prev.map(update));
       }
+      void loadCounts();
+      void loadLiveCount();
     }
     setProcessing(null);
   };
@@ -307,6 +344,8 @@ export default function AdminPropertiesPage() {
         setProperties(prev => prev.map(update));
         setDecisions(prev => { const n = { ...prev }; delete n[id]; return n; });
       }
+      void loadCounts();
+      void loadLiveCount();
     }
     setProcessing(null);
   };
@@ -332,8 +371,8 @@ export default function AdminPropertiesPage() {
 
   const mhfFiltered = filter === 'all' ? properties : properties.filter(p => p.approval_status === filter);
   const qlFiltered  = qlFilter === 'all' ? quicklist  : quicklist.filter(p => p.approval_status === qlFilter);
-  const mhfCount = (f: string) => f === 'all' ? properties.length : properties.filter(p => p.approval_status === f).length;
-  const qlCount  = (f: string) => f === 'all' ? quicklist.length  : quicklist.filter(p => p.approval_status === f).length;
+  const mhfCount = (f: string) => mhfCounts[f] ?? (f === 'all' ? properties.length : properties.filter(p => p.approval_status === f).length);
+  const qlCount  = (f: string) => qlCounts[f]  ?? (f === 'all' ? quicklist.length  : quicklist.filter(p => p.approval_status === f).length);
 
   // ── Decision block ────────────────────────────────────────
 
