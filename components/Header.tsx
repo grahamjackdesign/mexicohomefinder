@@ -100,7 +100,6 @@ export default function Header() {
               {[
                 ['/rentals', 'Browse Rentals'],
                 ['/properties', 'Browse Sales'],
-                ['/properties?state=Guanajuato&municipality=San Miguel de Allende', 'San Miguel de Allende'],
                 ['/blog', 'Articles'],
                 ['/#contact-form', 'Contact'],
               ].map(([href, label]) => (
@@ -117,7 +116,7 @@ export default function Header() {
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    setListModalOpen(true);
+                    router.push('/agencias');
                   }}
                   className="block w-full px-4 py-3 rounded-full text-center border border-[var(--brand-ink)]"
                 >
