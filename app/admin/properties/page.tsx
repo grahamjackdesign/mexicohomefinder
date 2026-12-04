@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { adminFetch } from '@/lib/admin-fetch';
 import QuickEditModal from '@/components/admin/QuickEditModal';
+import PropertySearch from '@/components/admin/PropertySearch';
 import { allowedStatuses, effectiveStatus, STATUS_LABELS, statusColour, type ListingStatus } from '@/lib/listing-status';
 import {
   CheckCircle, XCircle, Clock, AlertCircle,
@@ -660,6 +661,9 @@ export default function AdminPropertiesPage() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        {/* Search across every property: MHF ref, title, client. Opens the quick edit. */}
+        <PropertySearch onSelect={(p) => setEditing(p as Property)} />
 
         {/* Panel switcher */}
         <div className="flex gap-1 mb-8 bg-white border border-gray-200 rounded-xl p-1 w-fit flex-wrap">
