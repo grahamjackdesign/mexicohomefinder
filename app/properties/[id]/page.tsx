@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import PropertyDetailClient from './PropertyDetailClient';
 import { Metadata } from 'next';
 import { effectiveStatus, isClosed, excludeClosed } from '@/lib/listing-status';
+import { currentRichHtml } from '@/lib/rich-text-server';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -137,6 +138,7 @@ export default async function PropertyDetailPage({ params }: Props) {
       <main className="pt-16 sm:pt-18">
         <PropertyDetailClient
           property={propertyEn}
+          descriptionHtml={currentRichHtml(property)}
           similarProperties={similarProperties}
         />
       </main>

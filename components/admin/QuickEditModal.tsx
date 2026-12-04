@@ -1,8 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { X, Loader2, Languages } from 'lucide-react';
 import { adminFetch } from '@/lib/admin-fetch';
+import RichTextEditor, { type RichTextHandle } from '@/components/admin/RichTextEditor';
+import PhotoOrder, { type PhotoItem } from '@/components/admin/PhotoOrder';
+import { plainToHtml } from '@/lib/rich-text';
 import { allowedStatuses, effectiveStatus, STATUS_LABELS, type ListingStatus } from '@/lib/listing-status';
 
 const AMENITIES: { key: string; label: string }[] = [
@@ -52,10 +55,34 @@ export default function QuickEditModal({
   const [error, setError] = useState('');
   const [translating, setTranslating] = useState(false);
   const [translateError, setTranslateError] = useState('');
-  const [prevEnglish, setPrevEnglish] = useState<string | null>(null);
+  const [prevEnglishHtml, setPrevEnglishHtml] = useState<string | null>(null);
+
+  // Photos: only the order can change here. Ids stay with a photo as it moves (the same URL may appear twice).
+  const initialPhotos = useMemo<PhotoItem[]>(
+    () => (Array.isArray(property.images) ? (property.images as string[]) : []).map((url, i) => ({ id: `p${i}`, url })),
+    [property]
+  );
+  const [photos, setPhotos] = useState<PhotoItem[]>(initialPhotos);
+  const photosChanged = photos.some((p, i) => p.id !== initialPhotos[i]?.id);
+
+  // English description: formatted copy if it is still current, otherwise the plain text.
+  const initialRichHtml = useMemo(() => {
+    const plainNow = property.description_en ?? '';
+    if (property.description_rich && property.description_rich_plain != null && property.description_rich_plain === plainNow) {
+      return property.description_rich as string;
+    }
+    return plainToHtml(plainNow);
+  }, [property]);
+  const editorRef = useRef<RichTextHandle>(null);
+  const [richHtml, setRichHtml] = useState(initialRichHtml);
+  const [richDirty, setRichDirty] = useState(false);
 
   const set = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
-  const shownDescription = form.description_en?.trim() ? form.description_en : form.description;
+  const onRichChange = (html: string, plain: string) => {
+    setRichHtml(html);
+    setRichDirty(true);
+    set('description_en', plain);
+  };
 
   const original = (form.description || '').trim();
   const english = (form.description_en || '').trim();
@@ -73,8 +100,8 @@ export default function QuickEditModal({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not translate');
-      setPrevEnglish(form.description_en);
-      set('description_en', data.translation);
+      setPrevEnglishHtml(editorRef.current?.getHtml() ?? '');
+      editorRef.current?.setHtml(plainToHtml(data.translation));
     } catch (e: any) {
       setTranslateError(e.message || 'Could not translate');
     } finally {
@@ -88,6 +115,12 @@ export default function QuickEditModal({
     for (const k of Object.keys(form)) {
       if (form[k] !== initial[k]) changes[k] = NUM_KEYS.includes(k as any) && form[k] !== '' ? Number(form[k]) : form[k];
     }
+    // Formatting changes can leave the plain text identical, so send both whenever the editor was touched.
+    if (richDirty) {
+      changes.description_en = form.description_en;
+      changes.description_rich = richHtml;
+    }
+    if (photosChanged) changes.images = photos.map((p) => p.url);
     if (Object.keys(changes).length === 0) return onClose();
 
     setSaving(true);
@@ -144,19 +177,30 @@ export default function QuickEditModal({
             </div>
           </section>
 
+          {/* Photos */}
+          {photos.length > 1 && (
+            <section className="space-y-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="text-sm font-medium text-gray-800">Photos <span className="font-normal text-gray-400">({photos.length})</span></p>
+                <p className="text-xs text-gray-400">Drag to reorder. The first photo is the cover.</p>
+              </div>
+              <PhotoOrder items={photos} onChange={setPhotos} />
+            </section>
+          )}
+
           {/* Description */}
           <section className="space-y-3">
             <div>
               <label className={label}>Description (English: this is what the site shows)</label>
-              <textarea className={`${input} font-mono leading-relaxed`} rows={9} value={form.description_en} onChange={(e) => set('description_en', e.target.value)} placeholder="Leave empty to show the original description" />
-              <p className="text-xs text-gray-400 mt-1">Blank lines make paragraphs. Line breaks are kept exactly as typed.</p>
+              <RichTextEditor ref={editorRef} initialHtml={initialRichHtml} onChange={onRichChange} />
+              <p className="text-xs text-gray-400 mt-1">Leave empty to show the original description. Enter starts a new paragraph, Shift+Enter a line break.</p>
             </div>
             <div>
               <div className="flex items-center justify-between gap-3 mb-1">
                 <label className={`${label} mb-0`}>Description (original)</label>
                 <div className="flex items-center gap-3">
-                  {prevEnglish !== null && (
-                    <button type="button" onClick={() => { set('description_en', prevEnglish); setPrevEnglish(null); }} className="text-xs text-gray-500 underline">
+                  {prevEnglishHtml !== null && (
+                    <button type="button" onClick={() => { editorRef.current?.setHtml(prevEnglishHtml); setPrevEnglishHtml(null); }} className="text-xs text-gray-500 underline">
                       Undo translation
                     </button>
                   )}
@@ -182,8 +226,14 @@ export default function QuickEditModal({
             </div>
             <div>
               <p className={label}>Preview, as it appears on the property page</p>
-              <div className="border border-dashed border-gray-200 rounded-lg p-3 text-gray-600 whitespace-pre-line leading-relaxed text-base max-h-56 overflow-y-auto">
-                {shownDescription || <span className="text-gray-300">No description</span>}
+              <div className="border border-dashed border-gray-200 rounded-lg p-3 text-gray-600 leading-relaxed text-base max-h-56 overflow-y-auto [&_p]:mb-4 [&_p:last-child]:mb-0">
+                {form.description_en?.trim() ? (
+                  <div dangerouslySetInnerHTML={{ __html: richHtml }} />
+                ) : form.description?.trim() ? (
+                  <p className="whitespace-pre-line">{form.description}</p>
+                ) : (
+                  <span className="text-gray-300">No description</span>
+                )}
               </div>
             </div>
           </section>

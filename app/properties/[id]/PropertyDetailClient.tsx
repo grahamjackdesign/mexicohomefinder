@@ -33,11 +33,14 @@ import {
 type Props = {
   property: Property;
   similarProperties: Property[];
+  /** Pre-sanitised formatted description (server-side), or null to show the plain text. */
+  descriptionHtml?: string | null;
 };
 
 export default function PropertyDetailClient({
   property,
   similarProperties,
+  descriptionHtml = null,
 }: Props) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showGallery, setShowGallery] = useState(false);
@@ -336,9 +339,16 @@ export default function PropertyDetailClient({
                   About This Property
                 </h2>
                 <div className="prose prose-gray max-w-none">
-                  <p className="text-gray-600 whitespace-pre-line leading-relaxed">
-                    {property.description}
-                  </p>
+                  {descriptionHtml ? (
+                    <div
+                      className="text-gray-600 leading-relaxed [&_p]:mb-4 [&_p:last-child]:mb-0"
+                      dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                    />
+                  ) : (
+                    <p className="text-gray-600 whitespace-pre-line leading-relaxed">
+                      {property.description}
+                    </p>
+                  )}
                 </div>
               </div>
             )}
