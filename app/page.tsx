@@ -96,6 +96,16 @@ export default async function HomePage() {
       .eq('show_on_mhf', true)
   ).limit(6);
 
+  // Live listing count for the stats bar: same filters the public listing pages apply
+  const { count: liveCount } = await excludeClosed(
+    supabaseServer
+      .from('properties')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'active')
+      .eq('show_on_mhf', true)
+  );
+  const liveListings = liveCount ? liveCount.toLocaleString('en-US') : '300+';
+
   // Use English translations where available
   const featuredPropertiesEn = (featuredProperties || []).map((p: any) => ({
     ...p,
@@ -306,7 +316,7 @@ export default async function HomePage() {
                style={{ backgroundColor: '#fff' }}>
             <div className="text-center">
               <div className="text-4xl sm:text-5xl font-light mb-2" style={{ color: 'var(--brand-accent)' }}>
-                1,000+
+                {liveListings}
               </div>
               <div className="text-sm font-semibold" style={{ color: 'var(--brand-ink)', opacity: 0.7 }}>
                 Curated Listings

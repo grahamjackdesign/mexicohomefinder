@@ -219,10 +219,9 @@ export default function HeroSlideshow() {
             className="text-lg sm:text-xl font-light text-white/90 mb-10 max-w-2xl hero-fade-in"
             style={{ animationDelay: '0.2s' }}
           >
-            One broker, one property: every home is listed once, by the broker who represents
-            it. No duplicates, no stale listings. We curate our inventory regularly and
-            automatically, so what you see is really available. From beachfront condos to
-            colonial homes.
+            We built Mexico Home Finder because we know how frustrating it can be to find a
+            trustworthy source of truth for properties to buy or rent in Mexico. We hand pick
+            the listings and keep them fresh and up to date. Always.
           </p>
 
           {/* AI Search */}
@@ -238,7 +237,7 @@ export default function HeroSlideshow() {
             <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
               <Home className="w-5 h-5 text-white" />
               <span className="text-sm font-normal text-white">
-                1,000+ Curated Listings
+                Curated listings
               </span>
             </div>
             <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
