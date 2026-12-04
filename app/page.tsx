@@ -424,7 +424,7 @@ export default async function HomePage() {
             Get your listings in front of qualified international clients with real budgets.
           </p>
           <Link
-            href="/#contact-form"
+            href="/agencias"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-normal text-white transition-all hover:shadow-lg"
             style={{ backgroundColor: 'var(--brand-ink)' }}
           >
