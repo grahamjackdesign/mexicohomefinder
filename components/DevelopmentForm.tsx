@@ -20,12 +20,21 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
   );
   const [newAmenity, setNewAmenity] = useState('');
   const [error, setError] = useState('');
-  const [developers, setDevelopers] = useState<{ id: string; name: string }[]>([]);
+  const [developers, setDevelopers] = useState<{ id: string; name: string }[] | null>(null);
+  const [developersError, setDevelopersError] = useState('');
+  // Controlled, so the saved developer stays selected even though the list loads after the form renders.
+  const [developerId, setDeveloperId] = useState<string>(development?.developer_id ?? '');
 
   useEffect(() => {
     (async () => {
-      const res = await adminFetch('/api/admin/developers');
-      if (res.ok) setDevelopers((await res.json()).developers || []);
+      try {
+        const res = await adminFetch('/api/admin/developers');
+        if (!res.ok) throw new Error();
+        setDevelopers((await res.json()).developers || []);
+      } catch {
+        setDevelopersError('Could not load developers. Reload the page before saving, or the developer link may be cleared.');
+        setDevelopers([]);
+      }
     })();
   }, []);
 
@@ -49,7 +58,7 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
     const data = {
       slug: g('slug'),
       name: g('name'),
-      developer_id: g('developer_id'),
+      developer_id: developerId,
       tagline: g('tagline'),
       tagline_en: g('tagline_en'),
       description: g('description'),
@@ -167,14 +176,18 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
             </label>
             <select
               name="developer_id"
-              defaultValue={development?.developer_id ?? ''}
+              value={developerId}
+              onChange={(e) => setDeveloperId(e.target.value)}
+              disabled={developers === null}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
             >
               <option value="">No developer</option>
-              {developers.map((d) => (
+              {developers === null && developerId && <option value={developerId}>Loading…</option>}
+              {(developers || []).map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
             </select>
+            {developersError && <p className="text-xs text-red-600 mt-1">{developersError}</p>}
             <p className="text-xs text-gray-500 mt-1">
               Not listed? <a href="/admin/developers/new" target="_blank" className="underline">Add a developer</a>, then reload this page.
             </p>
