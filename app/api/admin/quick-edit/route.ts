@@ -25,6 +25,8 @@ const schema = z.object({
   price: z.coerce.number().min(0).max(1e12).optional(),
   currency: z.enum(['USD', 'MXN']).optional(),
   listing_status: z.enum(LISTING_STATUSES).optional(),
+  construction_stage: z.enum(['pre_sale', 'under_construction', 'ready']).nullable().optional(),
+  delivery_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   bedrooms: z.coerce.number().int().min(0).max(1000).optional(),
   bathrooms: z.coerce.number().min(0).max(1000).optional(),
   sqft: z.coerce.number().int().min(0).max(1e9).optional(),

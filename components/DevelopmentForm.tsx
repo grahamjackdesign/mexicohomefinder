@@ -252,7 +252,7 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
         <h2 className="text-xl font-semibold text-primary mb-6">Project details</h2>
         <div className="grid md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Stage</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Overall status</label>
             <select
               name="stage"
               defaultValue={development?.stage ?? ''}
@@ -263,6 +263,9 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
                 <option key={st} value={st}>{STAGE_LABELS[st]}</option>
               ))}
             </select>
+            <p className="text-xs text-gray-500 mt-1">
+              For the project as a whole. Each home has its own stage (ready, under construction, off-plan), set from the homes list above; the public page shows those.
+            </p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Estimated delivery</label>

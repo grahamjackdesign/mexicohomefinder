@@ -6,7 +6,7 @@ import PropertyDetailClient from './PropertyDetailClient';
 import { Metadata } from 'next';
 import { effectiveStatus, isClosed, excludeClosed } from '@/lib/listing-status';
 import { currentRichHtml } from '@/lib/rich-text-server';
-import { getLiveUnits, getUnitSummaries, type DevelopmentStage } from '@/lib/developments';
+import { getLiveUnits, getUnitSummaries } from '@/lib/developments';
 import type { PropertyDevelopment } from '@/components/PropertyDevelopmentCard';
 
 type Props = {
@@ -67,7 +67,7 @@ export default async function PropertyDetailPage({ params }: Props) {
   if (property.development_id) {
     const { data: dev } = await supabaseServer
       .from('developments')
-      .select('id, slug, name, city, state, stage, developer:developers(slug, name, logo_url, is_active)')
+      .select('id, slug, name, city, state, developer:developers(slug, name, logo_url, is_active)')
       .eq('id', property.development_id)
       .eq('is_active', true)
       .maybeSingle();
@@ -80,7 +80,8 @@ export default async function PropertyDetailPage({ params }: Props) {
         name: dev.name,
         city: dev.city,
         state: dev.state,
-        stage: (dev.stage as DevelopmentStage) || null,
+        unitStage: property.construction_stage || null,
+        unitDelivery: property.delivery_date || null,
         unitCount: sum?.count || 0,
         fromMxn: sum?.fromMxn ?? null,
         fromUsd: sum?.fromUsd ?? null,

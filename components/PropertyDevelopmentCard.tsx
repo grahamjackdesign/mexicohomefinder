@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import { Building2, MapPin } from 'lucide-react';
-import { STAGE_LABELS, fmtMoney, type DevelopmentStage } from '@/lib/developments';
+import { fmtMoney } from '@/lib/developments';
+import { UNIT_STAGE_LABELS, formatMonthYear, type UnitStage } from '@/lib/development-stages';
 
 export type PropertyDevelopment = {
   slug: string;
   name: string;
   city: string | null;
   state: string | null;
-  stage: DevelopmentStage | null;
+  /** Build stage of the home being viewed (not the whole development). */
+  unitStage: UnitStage | null;
+  unitDelivery: string | null;
   unitCount: number;
   fromMxn: number | null;
   fromUsd: number | null;
@@ -26,8 +29,15 @@ export default function PropertyDevelopmentCard({ development: d }: { developmen
       </Link>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--brand-muted)]">
         {place && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{place}</span>}
-        {d.stage && <span className="rounded-full bg-[var(--brand-wash)] px-2.5 py-0.5 text-xs text-[var(--brand-ink)]">{STAGE_LABELS[d.stage]}</span>}
       </div>
+      {d.unitStage && (
+        <p className="mt-3 text-sm text-[var(--brand-ink)]">
+          <span className="rounded-full bg-[var(--brand-wash)] px-2.5 py-0.5 text-xs">This home: {UNIT_STAGE_LABELS[d.unitStage]}</span>
+          {d.unitStage !== 'ready' && d.unitDelivery && (
+            <span className="ml-2 text-[var(--brand-muted)]">estimated delivery {formatMonthYear(d.unitDelivery)}</span>
+          )}
+        </p>
+      )}
 
       {d.unitCount > 0 && (
         <p className="mt-3 text-sm text-[var(--brand-ink)]">

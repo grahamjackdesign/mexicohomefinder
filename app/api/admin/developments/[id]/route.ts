@@ -18,7 +18,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
   if (!development) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const { data: units } = await supabaseAdmin!
     .from('properties')
-    .select('id, mhf_ref, title, title_en, price, currency, listing_type, status, show_on_mhf, approval_status, listing_status, bedrooms, bathrooms, neighborhood, development_id')
+    .select('id, mhf_ref, title, title_en, price, currency, listing_type, status, show_on_mhf, approval_status, listing_status, bedrooms, bathrooms, neighborhood, development_id, construction_stage, delivery_date')
     .eq('development_id', id)
     .order('created_at', { ascending: false })
     .limit(2000);

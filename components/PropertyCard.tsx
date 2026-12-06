@@ -8,6 +8,7 @@ import { Property } from '@/lib/supabase';
 import NewListingBadge from './NewListingBadge';
 import Price from '@/components/Price';
 import { effectiveStatus, STATUS_LABELS, statusColour } from '@/lib/listing-status';
+import { UNIT_STAGE_LABELS, formatMonthYear } from '@/lib/development-stages';
 
 interface PropertyCardProps {
   property: Property;
@@ -152,6 +153,18 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
           <div className="absolute top-3 right-3">
             <span className="px-3 py-1 bg-white/90 text-[var(--brand-ink)] text-xs font-normal tracking-wide rounded-full">
               Featured
+            </span>
+          </div>
+        )}
+
+        {/* Bottom Right - Build stage (homes in a development) */}
+        {property.construction_stage && (property.construction_stage !== 'ready' || property.development_id) && (
+          <div className="absolute bottom-3 right-3">
+            <span className="px-3 py-1 bg-white/90 text-[var(--brand-ink)] text-xs font-normal tracking-wide rounded-full">
+              {UNIT_STAGE_LABELS[property.construction_stage]}
+              {property.construction_stage !== 'ready' && property.delivery_date
+                ? ` · ${formatMonthYear(property.delivery_date, 'short')}`
+                : ''}
             </span>
           </div>
         )}

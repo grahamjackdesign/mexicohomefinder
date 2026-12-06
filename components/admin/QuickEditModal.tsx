@@ -32,6 +32,8 @@ function toForm(p: Row) {
   NUM_KEYS.forEach((k) => (f[k] = p[k] ?? ''));
   f.currency = p.currency === 'MXN' ? 'MXN' : 'USD';
   f.listing_status = effectiveStatus(p);
+  f.construction_stage = p.construction_stage ?? 'ready'; // shown as ready to move in until set
+  f.delivery_date = p.delivery_date ?? '';
   f.contact_whatsapp = Boolean(p.contact_whatsapp);
   AMENITIES.forEach(({ key }) => (f[key] = Boolean(p[key])));
   return f;
@@ -115,6 +117,8 @@ export default function QuickEditModal({
     for (const k of Object.keys(form)) {
       if (form[k] !== initial[k]) changes[k] = NUM_KEYS.includes(k as any) && form[k] !== '' ? Number(form[k]) : form[k];
     }
+    if ('delivery_date' in changes && changes.delivery_date === '') changes.delivery_date = null;
+    if (changes.construction_stage === 'ready') changes.delivery_date = null;
     // Formatting changes can leave the plain text identical, so send both whenever the editor was touched.
     if (richDirty) {
       changes.description_en = form.description_en;
@@ -176,6 +180,26 @@ export default function QuickEditModal({
               </select>
             </div>
           </section>
+
+          {/* Build stage (homes for sale) */}
+          {property.listing_type === 'sale' && (
+            <section className="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label className={label}>Build stage</label>
+                <select className={input} value={form.construction_stage} onChange={(e) => set('construction_stage', e.target.value)}>
+                  <option value="ready">Ready to move in</option>
+                  <option value="under_construction">Under construction</option>
+                  <option value="pre_sale">Off-plan</option>
+                </select>
+              </div>
+              {form.construction_stage !== 'ready' && (
+                <div>
+                  <label className={label}>Estimated delivery</label>
+                  <input className={input} type="date" value={form.delivery_date} onChange={(e) => set('delivery_date', e.target.value)} />
+                </div>
+              )}
+            </section>
+          )}
 
           {/* Photos */}
           {photos.length > 1 && (

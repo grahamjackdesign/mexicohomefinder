@@ -30,6 +30,8 @@ const schema = z.object({
   price: z.coerce.number().min(0).max(1e12),
   currency: z.string().trim().min(1).max(5),
   listing_type: z.enum(['sale', 'rent']),
+  construction_stage: z.enum(['pre_sale', 'under_construction', 'ready']).nullable().default(null),
+  delivery_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
   property_category: str(50),
   bedrooms: num(1000),
   bathrooms: num(1000),
@@ -112,6 +114,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   for (const [k, v] of Object.entries(fields)) {
     if (k === 'images') continue;
     const before = prop[k];
+    // The form shows "ready to move in" for listings that never had a stage; that is not an edit worth reporting.
+    if (k === 'construction_stage' && !before && v === 'ready') continue;
     const differs = typeof v === 'boolean' ? Boolean(before) !== v : asText(before) !== asText(v);
     if (differs) changes.push({ field: k, from: asText(before), to: asText(v) });
   }

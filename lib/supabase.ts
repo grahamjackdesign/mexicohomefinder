@@ -48,6 +48,8 @@ export type Property = {
   property_ref?: string;
   mhf_ref?: string;
   development_id?: string | null;
+  construction_stage?: 'pre_sale' | 'under_construction' | 'ready' | null;
+  delivery_date?: string | null;
   title: string;
   description?: string;
   price: number;

@@ -10,6 +10,7 @@ import PropertyCard from '@/components/PropertyCard';
 import LeadForm from '@/components/LeadForm';
 import PropertyDevelopmentCard, { type PropertyDevelopment } from '@/components/PropertyDevelopmentCard';
 import { effectiveStatus, STATUS_LABELS, statusColour } from '@/lib/listing-status';
+import { UNIT_STAGE_LABELS, formatMonthYear } from '@/lib/development-stages';
 import { useSwipeable } from 'react-swipeable';
 import {
   ChevronLeft,
@@ -223,6 +224,12 @@ export default function PropertyDetailClient({
                   >
                     {STATUS_LABELS.en[effectiveStatus(property)]}
                   </span>
+                  {property.construction_stage && property.construction_stage !== 'ready' && (
+                    <span className="px-3 py-1 text-sm font-bold rounded-lg bg-gray-100 text-gray-800">
+                      {UNIT_STAGE_LABELS[property.construction_stage]}
+                      {property.delivery_date ? ` · delivery ${formatMonthYear(property.delivery_date)}` : ''}
+                    </span>
+                  )}
                   {property.featured && (
                     <span className="px-3 py-1 text-sm font-bold rounded-lg bg-yellow-400 text-yellow-900">
                       ⭐ Featured

@@ -4,12 +4,12 @@ import { notFound } from 'next/navigation';
 import { Building2, Calendar, Check, FileDown, Layers, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import PropertyCard from '@/components/PropertyCard';
+import DevelopmentHomes from '@/components/DevelopmentHomes';
 import DevelopmentEnquiryForm from '@/components/DevelopmentEnquiryForm';
 import { supabaseServer } from '@/lib/supabase';
 import { toWhatsAppNumber } from '@/lib/phone';
 import {
-  SITE_URL, STAGE_LABELS, contactFor, fmtMoney, formatDelivery, getLiveUnits, jsonLdString, localised, safeMapEmbed, summariseUnits,
+  SITE_URL, STAGE_LABELS, UNIT_STAGE_LABELS, contactFor, fmtMoney, formatDelivery, getLiveUnits, jsonLdString, localised, safeMapEmbed, stagesPresent, summariseUnits,
   type Developer, type Development,
 } from '@/lib/developments';
 
@@ -59,7 +59,11 @@ export default async function DevelopmentPage({ params }: { params: Promise<{ sl
   const gallery = (dev.gallery_images || []).filter(Boolean);
 
   const facts = [
-    dev.stage && { icon: Layers, label: 'Stage', value: STAGE_LABELS[dev.stage] },
+    (stagesPresent(summary).length > 0 || dev.stage) && {
+      icon: Layers,
+      label: 'Stage',
+      value: stagesPresent(summary).length > 0 ? stagesPresent(summary).map((st) => UNIT_STAGE_LABELS[st]).join(' · ') : STAGE_LABELS[dev.stage!],
+    },
     delivery && { icon: Calendar, label: 'Delivery', value: delivery },
     dev.total_units != null && { icon: Building2, label: 'Total homes', value: String(dev.total_units) },
     (dev.city || dev.state) && { icon: MapPin, label: 'Location', value: [dev.city, dev.state].filter(Boolean).join(', ') },
@@ -158,9 +162,7 @@ export default async function DevelopmentPage({ params }: { params: Promise<{ sl
               Available homes{summary ? ` (${summary.count})` : ''}
             </h2>
             {units.length > 0 ? (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {units.map((p: any) => <PropertyCard key={p.id} property={p} />)}
-              </div>
+              <DevelopmentHomes units={units} />
             ) : (
               <p className="rounded-3xl border border-[var(--brand-line)] bg-white p-8 text-center text-[var(--brand-muted)]">
                 No homes are listed yet. Send us an enquiry below for availability and pricing.

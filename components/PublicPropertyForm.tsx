@@ -179,6 +179,8 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
     price: existingProperty?.price || 0,
     currency: existingProperty?.currency || 'USD',
     listing_type: existingProperty?.listing_type || 'sale',
+    construction_stage: (existingProperty?.construction_stage || 'ready') as 'ready' | 'under_construction' | 'pre_sale',
+    delivery_date: existingProperty?.delivery_date || '',
     property_category: existingProperty?.property_category || '',
     bedrooms: existingProperty?.bedrooms || 0,
     bathrooms: existingProperty?.bathrooms || 0,
@@ -355,6 +357,9 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
       price: formData.price,
       currency: formData.currency,
       listing_type: formData.listing_type,
+      // Build stage only applies to homes for sale; defaults to ready to move in.
+      construction_stage: formData.listing_type === 'sale' ? formData.construction_stage : null,
+      delivery_date: formData.listing_type === 'sale' && formData.construction_stage !== 'ready' && formData.delivery_date ? formData.delivery_date : null,
       property_category: formData.property_category,
       bedrooms: formData.bedrooms,
       bathrooms: formData.bathrooms,
@@ -575,6 +580,37 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
               ))}
             </select>
           </div>
+
+          {/* Build stage (homes for sale) */}
+          {formData.listing_type === 'sale' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                {t('propertyForm.buildStage')}
+              </label>
+              <select
+                value={formData.construction_stage}
+                onChange={(e) => setFormData(prev => ({ ...prev, construction_stage: e.target.value as 'ready' | 'under_construction' | 'pre_sale' }))}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary"
+              >
+                <option value="ready">{t('propertyForm.buildStageReady')}</option>
+                <option value="under_construction">{t('propertyForm.buildStageUnderConstruction')}</option>
+                <option value="pre_sale">{t('propertyForm.buildStageOffPlan')}</option>
+              </select>
+              {formData.construction_stage !== 'ready' && (
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {t('propertyForm.estimatedDelivery')}
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.delivery_date}
+                    onChange={(e) => setFormData(prev => ({ ...prev, delivery_date: e.target.value }))}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary"
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Price */}
           <div>

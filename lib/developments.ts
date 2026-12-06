@@ -59,14 +59,9 @@ export type Development = {
   featured: boolean;
 };
 
-export const STAGE_LABELS = {
-  pre_sale: 'Pre-sale',
-  under_construction: 'Under construction',
-  ready: 'Ready to move in',
-  sold_out: 'Sold out',
-} as const;
-export type DevelopmentStage = keyof typeof STAGE_LABELS;
-export const STAGES = Object.keys(STAGE_LABELS) as DevelopmentStage[];
+export * from './development-stages';
+import type { DevelopmentStage, UnitStage } from './development-stages';
+import { UNIT_STAGES, formatMonthYear } from './development-stages';
 
 // Same rule the database enforces on developers.slug; used to validate before writing.
 export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -74,12 +69,7 @@ export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // The public site shows English where an English version exists (same convention as properties).
 export const localised = (en?: string | null, base?: string | null) => en?.trim() || base?.trim() || '';
 
-export function formatDelivery(date: string | null): string | null {
-  if (!date) return null;
-  const d = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-}
+export const formatDelivery = (date: string | null) => formatMonthYear(date, 'long');
 
 /**
  * Units of a development that are publicly live. Mirrors the rules on /properties:
@@ -104,13 +94,15 @@ export async function getLiveUnits(developmentIds: string[], limit = 300) {
   }));
 }
 
-export type UnitSummary = { count: number; fromUsd: number | null; fromMxn: number | null };
+export type UnitSummary = { count: number; fromUsd: number | null; fromMxn: number | null; stages: Partial<Record<UnitStage, number>> };
 
-export function summariseUnits(units: { development_id?: string | null; price_usd?: number | null; price_mxn?: number | null }[]) {
+export function summariseUnits(units: { development_id?: string | null; price_usd?: number | null; price_mxn?: number | null; construction_stage?: string | null }[]) {
   const byDev = new Map<string, UnitSummary>();
   for (const u of units) {
     if (!u.development_id) continue;
-    const s = byDev.get(u.development_id) || { count: 0, fromUsd: null, fromMxn: null };
+    const s = byDev.get(u.development_id) || { count: 0, fromUsd: null, fromMxn: null, stages: {} };
+    const st = u.construction_stage as UnitStage | null | undefined;
+    if (st && (UNIT_STAGES as string[]).includes(st)) s.stages[st] = (s.stages[st] || 0) + 1;
     s.count += 1;
     const usd = u.price_usd != null ? Number(u.price_usd) : null;
     const mxn = u.price_mxn != null ? Number(u.price_mxn) : null;
@@ -129,7 +121,7 @@ export async function getUnitSummaries(developmentIds: string[]) {
   const { data } = await excludeClosed(
     supabaseServer
       .from('properties')
-      .select('development_id, price_usd, price_mxn')
+      .select('development_id, price_usd, price_mxn, construction_stage')
       .in('development_id', developmentIds)
       .eq('status', 'active')
       .eq('show_on_mhf', true)
@@ -155,3 +147,6 @@ export function safeMapEmbed(url?: string | null): string | null {
 export const jsonLdString = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://mexicohomefinder.com';
+
+/** Stages present among a development's live homes, in display order (ready first). */
+export const stagesPresent = (summary?: UnitSummary): UnitStage[] => UNIT_STAGES.filter((st) => (summary?.stages[st] || 0) > 0);

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { MapPin, Building2 } from 'lucide-react';
-import { Development, STAGE_LABELS, UnitSummary, fmtMoney, formatDelivery, localised } from '@/lib/developments';
+import { Development, STAGE_LABELS, UNIT_STAGE_LABELS, UnitSummary, fmtMoney, formatDelivery, localised, stagesPresent } from '@/lib/developments';
 
 export default function DevelopmentCard({
   development,
@@ -33,11 +33,16 @@ export default function DevelopmentCard({
             <Building2 className="h-10 w-10" />
           </div>
         )}
-        {development.stage && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs text-[var(--brand-ink)]">
-            {STAGE_LABELS[development.stage]}
-          </span>
-        )}
+        {/* Stages of the homes on offer; falls back to the project's overall status */}
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {stagesPresent(summary).length > 0
+            ? stagesPresent(summary).map((st) => (
+                <span key={st} className="rounded-full bg-white/95 px-3 py-1 text-xs text-[var(--brand-ink)]">{UNIT_STAGE_LABELS[st]}</span>
+              ))
+            : development.stage && (
+                <span className="rounded-full bg-white/95 px-3 py-1 text-xs text-[var(--brand-ink)]">{STAGE_LABELS[development.stage]}</span>
+              )}
+        </div>
       </div>
       <div className="p-5">
         <h3 className="text-xl text-[var(--brand-ink)]">{development.name}</h3>
