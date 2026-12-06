@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, X, Upload } from 'lucide-react';
 import { adminFetch } from '@/lib/admin-fetch';
+import { STAGES, STAGE_LABELS } from '@/lib/developments';
 
 interface DevelopmentFormProps {
   development?: any; // Existing development data for editing
@@ -17,10 +18,20 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
     development?.amenities || []
   );
   const [newAmenity, setNewAmenity] = useState('');
+  const [error, setError] = useState('');
+  const [developers, setDevelopers] = useState<{ id: string; name: string }[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      const res = await adminFetch('/api/admin/developers');
+      if (res.ok) setDevelopers((await res.json()).developers || []);
+    })();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
 
     const formData = new FormData(e.currentTarget);
     
@@ -33,37 +44,43 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
       }
     }
     
+    const g = (k: string) => (formData.get(k) ?? '').toString();
     const data = {
-      slug: formData.get('slug'),
-      name: formData.get('name'),
-      developer_name: formData.get('developer_name'),
-      tagline: formData.get('tagline'),
-      description: formData.get('description'),
-      primary_color: formData.get('primary_color'),
-      secondary_color: formData.get('secondary_color'),
-      logo_url: formData.get('logo_url'),
-      hero_image_url: formData.get('hero_image_url'),
-      hero_video_url: formData.get('hero_video_url'),
+      slug: g('slug'),
+      name: g('name'),
+      developer_id: g('developer_id'),
+      tagline: g('tagline'),
+      tagline_en: g('tagline_en'),
+      description: g('description'),
+      description_en: g('description_en'),
+      stage: g('stage'),
+      delivery_date: g('delivery_date'),
+      total_units: g('total_units'),
+      brochure_url: g('brochure_url'),
+      primary_color: g('primary_color'),
+      secondary_color: g('secondary_color'),
+      logo_url: g('logo_url'),
+      hero_image_url: g('hero_image_url'),
+      hero_video_url: g('hero_video_url'),
       gallery_images: galleryImages,
-      address: formData.get('address'),
-      city: formData.get('city'),
-      state: formData.get('state'),
-      map_embed_url: formData.get('map_embed_url'),
-      contact_email: formData.get('contact_email'),
-      contact_phone: formData.get('contact_phone'),
-      contact_whatsapp: formData.get('contact_whatsapp'),
-      meta_title: formData.get('meta_title'),
-      meta_description: formData.get('meta_description'),
+      address: g('address'),
+      city: g('city'),
+      state: g('state'),
+      map_embed_url: g('map_embed_url'),
+      contact_email: g('contact_email'),
+      contact_phone: g('contact_phone'),
+      contact_whatsapp: g('contact_whatsapp'),
+      meta_title: g('meta_title'),
+      meta_description: g('meta_description'),
       is_active: formData.get('is_active') === 'on',
       featured: formData.get('featured') === 'on',
       amenities: amenities,
     };
 
     try {
-      const url = mode === 'create' 
-        ? '/api/developments'
-        : `/api/developments/${development.id}`;
-      
+      const url = mode === 'create'
+        ? '/api/admin/developments'
+        : `/api/admin/developments/${development.id}`;
       const method = mode === 'create' ? 'POST' : 'PUT';
 
       const response = await adminFetch(url, {
@@ -71,16 +88,18 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
+      const result = await response.json().catch(() => ({}));
 
       if (response.ok) {
-        router.push('/admin/developments');
+        // After creating, go straight to the edit page so units can be assigned.
+        router.push(mode === 'create' ? `/admin/developments/${result.development.id}/edit` : '/admin/developments');
         router.refresh();
       } else {
-        alert('Error saving development');
+        setError(result.error || 'Error saving development');
       }
-    } catch (error) {
-      console.error('Error:', error);
-      alert('Error saving development');
+    } catch (err) {
+      console.error('Error:', err);
+      setError('Error saving development');
     } finally {
       setLoading(false);
     }
@@ -123,12 +142,15 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
               URL Slug *
             </label>
             <div className="flex items-center gap-2">
-              <span className="text-gray-500">/</span>
+              <span className="text-gray-500">/developments/</span>
               <input
                 type="text"
                 name="slug"
                 defaultValue={development?.slug}
                 required
+                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                title="Lowercase letters, numbers and single hyphens"
+                onChange={(e) => { e.target.value = e.target.value.toLowerCase(); }}
                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder="laluminaria"
               />
@@ -140,15 +162,21 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Developer Name
+              Developer
             </label>
-            <input
-              type="text"
-              name="developer_name"
-              defaultValue={development?.developer_name}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              placeholder="Luminaria Development Group"
-            />
+            <select
+              name="developer_id"
+              defaultValue={development?.developer_id ?? ''}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
+            >
+              <option value="">No developer</option>
+              {developers.map((d) => (
+                <option key={d.id} value={d.id}>{d.name}</option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-500 mt-1">
+              Not listed? <a href="/admin/developers/new" target="_blank" className="underline">Add a developer</a>, then reload this page.
+            </p>
           </div>
 
           <div>
@@ -162,6 +190,19 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
               placeholder="Where Modern Luxury Meets Colonial Charm"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Tagline (English)
+            </label>
+            <input
+              type="text"
+              name="tagline_en"
+              defaultValue={development?.tagline_en ?? ''}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+            <p className="text-xs text-gray-500 mt-1">The site shows English where filled in, otherwise the field above.</p>
           </div>
         </div>
 
@@ -177,6 +218,67 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
             placeholder="Experience luxury living in the heart of San Miguel de Allende..."
           />
+        </div>
+
+        <div className="mt-6">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Description (English)
+          </label>
+          <textarea
+            name="description_en"
+            defaultValue={development?.description_en ?? ''}
+            rows={4}
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+          />
+        </div>
+      </div>
+
+      {/* Project details */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <h2 className="text-xl font-semibold text-primary mb-6">Project details</h2>
+        <div className="grid md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Stage</label>
+            <select
+              name="stage"
+              defaultValue={development?.stage ?? ''}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
+            >
+              <option value="">Not set</option>
+              {STAGES.map((st) => (
+                <option key={st} value={st}>{STAGE_LABELS[st]}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Estimated delivery</label>
+            <input
+              type="date"
+              name="delivery_date"
+              defaultValue={development?.delivery_date ?? ''}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Total homes in the project</label>
+            <input
+              type="number"
+              min={0}
+              name="total_units"
+              defaultValue={development?.total_units ?? ''}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Brochure link (PDF)</label>
+            <input
+              type="text"
+              name="brochure_url"
+              defaultValue={development?.brochure_url ?? ''}
+              placeholder="https://"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
         </div>
       </div>
 
@@ -519,6 +621,8 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
         </div>
       </div>
 
+      {error && <p className="text-red-600">{error}</p>}
+
       {/* Actions */}
       <div className="flex items-center justify-end gap-4">
         <button
@@ -533,7 +637,7 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
           disabled={loading}
           className="px-6 py-3 bg-secondary text-white font-semibold rounded-lg hover:bg-secondary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? 'Saving...' : mode === 'create' ? 'Create Microsite' : 'Save Changes'}
+          {loading ? 'Saving...' : mode === 'create' ? 'Create Development' : 'Save Changes'}
         </button>
       </div>
     </form>

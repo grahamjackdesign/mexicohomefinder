@@ -643,6 +643,12 @@ export default function AdminPropertiesPage() {
               <Link href="/admin/agency-imports" className="text-sm text-blue-600 underline pl-2">
                 Agency imports
               </Link>
+              <Link href="/admin/developments" className="text-sm text-blue-600 underline pl-2">
+                Developments
+              </Link>
+              <Link href="/admin/developers" className="text-sm text-blue-600 underline pl-2">
+                Developers
+              </Link>
             </div>
             <div className="flex items-center gap-4">
               <span className="text-sm text-gray-500">

@@ -47,6 +47,7 @@ export type Property = {
   client_id: string;
   property_ref?: string;
   mhf_ref?: string;
+  development_id?: string | null;
   title: string;
   description?: string;
   price: number;

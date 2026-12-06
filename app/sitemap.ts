@@ -9,6 +9,12 @@ export default async function sitemap() {
     .select('id, updated_at')
     .eq('status', 'active');
 
+  // Developments and developers (active only; RLS also enforces this)
+  const [{ data: developments }, { data: developers }] = await Promise.all([
+    supabaseServer.from('developments').select('slug, updated_at').eq('is_active', true),
+    supabaseServer.from('developers').select('slug, updated_at').eq('is_active', true),
+  ]);
+
   // Static pages
   const staticPages = [
     {
@@ -22,6 +28,18 @@ export default async function sitemap() {
       lastModified: new Date(),
       changeFrequency: 'hourly',
       priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/developments`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/developers`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/blog`,
@@ -58,5 +76,21 @@ export default async function sitemap() {
       priority: 0.6,
     })) || [];
 
-  return [...staticPages, ...propertyPages];
+  const developmentPages =
+    developments?.map((d) => ({
+      url: `${baseUrl}/developments/${d.slug}`,
+      lastModified: d.updated_at ? new Date(d.updated_at) : new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    })) || [];
+
+  const developerPages =
+    developers?.map((d) => ({
+      url: `${baseUrl}/developers/${d.slug}`,
+      lastModified: d.updated_at ? new Date(d.updated_at) : new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    })) || [];
+
+  return [...staticPages, ...developmentPages, ...developerPages, ...propertyPages];
 }

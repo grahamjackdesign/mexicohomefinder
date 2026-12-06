@@ -20,10 +20,10 @@ export default function NewDevelopmentPage() {
             Back to Developments
           </Link>
           <h1 className="text-3xl font-display font-bold text-primary">
-            Create New Microsite
+            Create New Development
           </h1>
           <p className="text-gray-600 mt-2">
-            Set up a custom landing page for a real estate development
+            Add a development, then assign homes to it
           </p>
         </div>
 

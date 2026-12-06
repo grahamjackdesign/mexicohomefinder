@@ -6,6 +6,7 @@ import PropertyDetailClient from './PropertyDetailClient';
 import { Metadata } from 'next';
 import { effectiveStatus, isClosed, excludeClosed } from '@/lib/listing-status';
 import { currentRichHtml } from '@/lib/rich-text-server';
+import Link from 'next/link';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -58,6 +59,17 @@ export default async function PropertyDetailPage({ params }: Props) {
   if (error || !property) {
     notFound();
   }
+
+  // Part of a development? Link to it (and its developer) for navigation and SEO.
+  const { data: partOf } = property.development_id
+    ? await supabaseServer
+        .from('developments')
+        .select('slug, name, developer:developers(slug, name, is_active)')
+        .eq('id', property.development_id)
+        .eq('is_active', true)
+        .maybeSingle()
+    : { data: null };
+  const partOfDeveloper: any = partOf && (partOf as any).developer?.is_active ? (partOf as any).developer : null;
 
   const propertyEn = {
     ...property,
@@ -136,6 +148,22 @@ export default async function PropertyDetailPage({ params }: Props) {
       />
       <Header />
       <main className="pt-16 sm:pt-18">
+        {partOf && (
+          <div className="mx-auto max-w-7xl px-4 pt-4 text-sm text-[var(--brand-muted)] sm:px-6 lg:px-8">
+            Part of{' '}
+            <Link href={`/developments/${partOf.slug}`} className="underline underline-offset-4 text-[var(--brand-ink)]">
+              {partOf.name}
+            </Link>
+            {partOfDeveloper && (
+              <>
+                {' '}by{' '}
+                <Link href={`/developers/${partOfDeveloper.slug}`} className="underline underline-offset-4 text-[var(--brand-ink)]">
+                  {partOfDeveloper.name}
+                </Link>
+              </>
+            )}
+          </div>
+        )}
         <PropertyDetailClient
           property={propertyEn}
           descriptionHtml={currentRichHtml(property)}
