@@ -21,7 +21,7 @@ const AMENITIES: { key: string; label: string }[] = [
   { key: 'has_soccer_field', label: 'Soccer field' }, { key: 'has_padel_court', label: 'Padel court' },
 ];
 
-const TEXT_KEYS = ['description_en', 'description', 'contact_name', 'contact_email', 'contact_phone', 'parking'] as const;
+const TEXT_KEYS = ['title', 'title_en', 'description_en', 'description', 'contact_name', 'contact_email', 'contact_phone', 'parking'] as const;
 const NUM_KEYS = ['price', 'bedrooms', 'bathrooms', 'sqft'] as const;
 
 type Row = Record<string, any>;
@@ -56,6 +56,7 @@ export default function QuickEditModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [translating, setTranslating] = useState(false);
+  const [translatingTitle, setTranslatingTitle] = useState(false);
   const [translateError, setTranslateError] = useState('');
   const [prevEnglishHtml, setPrevEnglishHtml] = useState<string | null>(null);
 
@@ -90,6 +91,25 @@ export default function QuickEditModal({
   const english = (form.description_en || '').trim();
   // Worth translating when there is original text and the English box is empty or just a copy of it.
   const needsTranslation = Boolean(original) && (!english || english === original);
+
+  const translateTitle = async () => {
+    setTranslatingTitle(true);
+    setTranslateError('');
+    try {
+      const res = await adminFetch('/api/admin/translate-description', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: form.title, kind: 'title' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not translate');
+      set('title_en', data.translation);
+    } catch (e: any) {
+      setTranslateError(e.message || 'Could not translate');
+    } finally {
+      setTranslatingTitle(false);
+    }
+  };
 
   const translate = async () => {
     setTranslating(true);
@@ -211,6 +231,31 @@ export default function QuickEditModal({
               <PhotoOrder items={photos} onChange={setPhotos} />
             </section>
           )}
+
+          {/* Title */}
+          <section className="space-y-3">
+            <div>
+              <label className={label}>Title (English: this is what the site shows)</label>
+              <input className={input} maxLength={200} value={form.title_en} onChange={(e) => set('title_en', e.target.value)} />
+              <p className="text-xs text-gray-400 mt-1">Leave empty to show the original title.</p>
+            </div>
+            <div>
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <label className={`${label} mb-0`}>Title (original)</label>
+                <button
+                  type="button"
+                  onClick={translateTitle}
+                  disabled={translatingTitle || !form.title.trim()}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 transition disabled:opacity-40"
+                  title="Translate the original title into the English box. You can edit it before saving."
+                >
+                  {translatingTitle ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Languages className="w-3.5 h-3.5" />}
+                  Translate to English
+                </button>
+              </div>
+              <input className={input} maxLength={200} value={form.title} onChange={(e) => set('title', e.target.value)} />
+            </div>
+          </section>
 
           {/* Description */}
           <section className="space-y-3">

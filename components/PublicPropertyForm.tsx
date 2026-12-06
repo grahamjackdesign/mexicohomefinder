@@ -174,6 +174,7 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
   // Form data
   const [formData, setFormData] = useState({
     title: existingProperty?.title || '',
+    title_en: existingProperty?.title_en || '',
     description: existingProperty?.description || '',
     security: existingProperty?.security || '',
     price: existingProperty?.price || 0,
@@ -352,6 +353,7 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
       site: 'mexico-home-finder',
       approval_status: status === 'pending' ? 'pending' : 'draft',
       title: formData.title,
+      title_en: formData.title_en.trim() || null,
       description: formData.description,
       security: formData.security,
       price: formData.price,
@@ -544,6 +546,22 @@ export default function PublicPropertyForm({ userId, userEmail, userName, userPh
               placeholder={t('propertyForm.titlePlaceholder')}
               className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary"
             />
+          </div>
+
+          {/* English title */}
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              {t('propertyForm.titleEn')}
+            </label>
+            <input
+              type="text"
+              maxLength={200}
+              value={formData.title_en}
+              onChange={(e) => setFormData(prev => ({ ...prev, title_en: e.target.value }))}
+              placeholder={t('propertyForm.titleEnPlaceholder')}
+              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary"
+            />
+            <p className="text-xs text-gray-500 mt-1">{t('propertyForm.titleEnHelp')}</p>
           </div>
 
           {/* Property Category */}

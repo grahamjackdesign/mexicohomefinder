@@ -16,6 +16,8 @@ const AMENITY_KEYS = [
 // the form sends only what changed. Visibility / approval / ownership are never accepted here.
 const schema = z.object({
   id: z.string().uuid(),
+  title: z.string().trim().min(1).max(200).optional(),
+  title_en: z.string().trim().max(200).optional(),
   description: z.string().max(20000).optional(),
   description_en: z.string().max(20000).optional(),
   // Formatted version of description_en. Must be sent together with description_en (its plain text).
@@ -74,6 +76,7 @@ export async function POST(req: NextRequest) {
   const update: Record<string, any> = { ...fields };
   // Empty English description / email means "none": fall back to the original text / the admin address.
   if (update.description_en === '') update.description_en = null;
+  if (update.title_en === '') update.title_en = null;
   if ('description_rich' in update) {
     const html = update.description_rich ? sanitizeRichHtml(update.description_rich) : '';
     if (!html || richTextIsEmpty(html) || update.description_en === null) {

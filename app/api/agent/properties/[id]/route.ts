@@ -25,6 +25,7 @@ const num = (max: number) => z.coerce.number().min(0).max(max).default(0);
 const schema = z.object({
   intent: z.enum(['save', 'draft', 'submit']).default('save'),
   title: z.string().trim().min(1).max(200),
+  title_en: z.string().trim().max(200).optional(),
   description: str(10000),
   security: str(500),
   price: z.coerce.number().min(0).max(1e12),
@@ -104,6 +105,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const { intent: _intent, ...fields } = d;
   const update: Record<string, any> = { ...fields };
+  // Empty English title means "none": the site falls back to the original title.
+  if (update.title_en === '') update.title_en = null;
   if (!live) {
     update.status = intent === 'submit' ? 'pending' : 'draft';
     update.approval_status = intent === 'submit' ? 'pending' : 'draft';
@@ -113,9 +116,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const changes: { field: string; from: string; to: string }[] = [];
   for (const [k, v] of Object.entries(fields)) {
     if (k === 'images') continue;
+    if (v === undefined) continue;
     const before = prop[k];
     // The form shows "ready to move in" for listings that never had a stage; that is not an edit worth reporting.
     if (k === 'construction_stage' && !before && v === 'ready') continue;
+    if (k === 'title_en' && !before && !v) continue;
     const differs = typeof v === 'boolean' ? Boolean(before) !== v : asText(before) !== asText(v);
     if (differs) changes.push({ field: k, from: asText(before), to: asText(v) });
   }
