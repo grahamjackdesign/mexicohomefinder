@@ -171,8 +171,8 @@ export default function QuickEditModal({
       <div className="bg-white rounded-2xl w-full max-w-3xl shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-4 p-5 border-b border-gray-100">
           <div className="min-w-0">
-            <p className="text-xs text-gray-400">Quick edit</p>
-            <h2 className="font-semibold text-gray-900 truncate">{property.title}</h2>
+            <p className="text-xs text-gray-400">Quick edit{property.mhf_ref ? <> · <span className="font-mono tracking-wide text-gray-600 select-all">{property.mhf_ref}</span></> : null}</p>
+            <h2 className="font-semibold text-gray-900 truncate">{property.title_en || property.title}</h2>
           </div>
           <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-700" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>

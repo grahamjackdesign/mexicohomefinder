@@ -47,6 +47,7 @@ type Agent = {
 type Property = {
   id: string;
   title: string;
+  title_en?: string | null;
   description: string;
   price: number;
   currency: string;
@@ -429,14 +430,14 @@ export default function AdminPropertiesPage() {
       >
         <div className="flex items-center gap-4">
           {property.images?.[0] ? (
-            <img src={property.images[0]} alt={property.title} className="w-16 h-12 object-cover rounded-lg flex-shrink-0" />
+            <img src={property.images[0]} alt={property.title_en || property.title} className="w-16 h-12 object-cover rounded-lg flex-shrink-0" />
           ) : (
             <div className="w-16 h-12 bg-gray-100 rounded-lg flex-shrink-0 flex items-center justify-center">
               <Home className="w-5 h-5 text-gray-300" />
             </div>
           )}
           <div>
-            <p className="font-semibold text-gray-900">{property.title}</p>
+            <p className="font-semibold text-gray-900">{property.title_en || property.title}</p>
             <p className="text-sm text-gray-400">
               {[property.neighborhood, property.state].filter(Boolean).join(', ')} · {property.contact_name} · {property.contact_email}
             </p>
@@ -539,7 +540,7 @@ export default function AdminPropertiesPage() {
     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden flex flex-col">
       <div className="relative w-full h-40 bg-gray-100 flex-shrink-0">
         {property.images?.[0] ? (
-          <img src={property.images[0]} alt={property.title} className="w-full h-full object-cover" />
+          <img src={property.images[0]} alt={property.title_en || property.title} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <Home className="w-8 h-8 text-gray-300" />
@@ -558,7 +559,7 @@ export default function AdminPropertiesPage() {
       </div>
 
       <div className="p-4 flex flex-col gap-2 flex-1">
-        <p className="font-semibold text-gray-900 text-sm leading-snug line-clamp-2">{property.title}</p>
+        <p className="font-semibold text-gray-900 text-sm leading-snug line-clamp-2">{property.title_en || property.title}</p>
 
         <div className="flex items-center gap-1 text-xs text-gray-500">
           <MapPin className="w-3 h-3 flex-shrink-0" />

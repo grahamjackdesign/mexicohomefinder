@@ -51,6 +51,7 @@ export type Property = {
   construction_stage?: 'pre_sale' | 'under_construction' | 'ready' | null;
   delivery_date?: string | null;
   title: string;
+  title_en?: string | null;
   description?: string;
   price: number;
   listing_type: 'sale' | 'rent';
