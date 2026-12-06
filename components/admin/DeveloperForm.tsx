@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminFetch } from '@/lib/admin-fetch';
+import ImageUploadField from '@/components/admin/ImageUploadField';
 
 const input = 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent';
 
@@ -123,8 +124,8 @@ export default function DeveloperForm({ developer, mode }: { developer?: any; mo
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <h2 className="text-xl font-semibold text-primary mb-6">Images</h2>
         <div className="grid md:grid-cols-2 gap-6">
-          <Field label="Logo URL"><input className={input} name="logo_url" defaultValue={developer?.logo_url ?? ''} placeholder="https://..." /></Field>
-          <Field label="Banner image URL"><input className={input} name="hero_image_url" defaultValue={developer?.hero_image_url ?? ''} placeholder="https://..." /></Field>
+          <ImageUploadField name="logo_url" label="Logo" folder="developers" maxDimension={800} defaultValue={developer?.logo_url} hint="PNG, JPG or WebP. A square or wide logo on a transparent PNG works best." />
+          <ImageUploadField name="hero_image_url" label="Banner image" folder="developers" defaultValue={developer?.hero_image_url} />
         </div>
       </div>
 

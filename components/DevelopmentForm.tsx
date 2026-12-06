@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, X, Upload } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { adminFetch } from '@/lib/admin-fetch';
+import ImageUploadField from '@/components/admin/ImageUploadField';
 import { STAGES, STAGE_LABELS } from '@/lib/developments';
 
 interface DevelopmentFormProps {
@@ -330,31 +331,8 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
 
         {/* Image URLs */}
         <div className="mt-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Logo URL
-            </label>
-            <input
-              type="url"
-              name="logo_url"
-              defaultValue={development?.logo_url}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              placeholder="https://example.com/logo.png"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Hero Image URL
-            </label>
-            <input
-              type="url"
-              name="hero_image_url"
-              defaultValue={development?.hero_image_url}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              placeholder="https://example.com/hero.jpg"
-            />
-          </div>
+          <ImageUploadField name="logo_url" label="Logo" folder="developments" maxDimension={800} defaultValue={development?.logo_url} />
+          <ImageUploadField name="hero_image_url" label="Hero image" folder="developments" defaultValue={development?.hero_image_url} />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -380,18 +358,13 @@ export default function DevelopmentForm({ development, mode }: DevelopmentFormPr
         
         <div className="space-y-3">
           {[0, 1, 2, 3, 4, 5].map((index) => (
-            <div key={index}>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Gallery Image {index + 1} URL
-              </label>
-              <input
-                type="url"
-                name={`gallery_image_${index}`}
-                defaultValue={development?.gallery_images?.[index]}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                placeholder="https://example.com/gallery-image.jpg"
-              />
-            </div>
+            <ImageUploadField
+              key={index}
+              name={`gallery_image_${index}`}
+              label={`Gallery image ${index + 1}`}
+              folder="developments"
+              defaultValue={development?.gallery_images?.[index]}
+            />
           ))}
         </div>
         

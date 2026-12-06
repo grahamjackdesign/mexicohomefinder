@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Property } from '@/lib/supabase';
 import PropertyCard from '@/components/PropertyCard';
 import LeadForm from '@/components/LeadForm';
+import PropertyDevelopmentCard, { type PropertyDevelopment } from '@/components/PropertyDevelopmentCard';
 import { effectiveStatus, STATUS_LABELS, statusColour } from '@/lib/listing-status';
 import { useSwipeable } from 'react-swipeable';
 import {
@@ -33,6 +34,10 @@ import {
 type Props = {
   property: Property;
   similarProperties: Property[];
+  /** Set when this listing belongs to a development. */
+  development?: PropertyDevelopment | null;
+  /** A few other live homes in the same development. */
+  developmentUnits?: Property[];
   /** Pre-sanitised formatted description (server-side), or null to show the plain text. */
   descriptionHtml?: string | null;
 };
@@ -40,6 +45,8 @@ type Props = {
 export default function PropertyDetailClient({
   property,
   similarProperties,
+  development = null,
+  developmentUnits = [],
   descriptionHtml = null,
 }: Props) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -394,12 +401,32 @@ export default function PropertyDetailClient({
 
           {/* Sidebar - Lead Form */}
           <div className="lg:col-span-1">
+            {development && <PropertyDevelopmentCard development={development} />}
             <div className="sticky top-24">
               <LeadForm property={property} />
             </div>
           </div>
         </div>
       </section>
+
+      {/* Other homes in the same development */}
+      {development && developmentUnits.length > 0 && (
+        <section className="py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <h2 className="text-2xl font-display font-bold text-primary">More homes in {development.name}</h2>
+              <Link href={`/developments/${development.slug}#homes`} className="text-sm underline underline-offset-4 text-gray-600 hover:text-primary">
+                View all {development.unitCount}
+              </Link>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {developmentUnits.map((prop) => (
+                <PropertyCard key={prop.id} property={prop} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Similar Properties */}
       {similarProperties.length > 0 && (

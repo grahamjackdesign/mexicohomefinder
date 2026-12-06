@@ -6,7 +6,8 @@ import PropertyDetailClient from './PropertyDetailClient';
 import { Metadata } from 'next';
 import { effectiveStatus, isClosed, excludeClosed } from '@/lib/listing-status';
 import { currentRichHtml } from '@/lib/rich-text-server';
-import Link from 'next/link';
+import { getLiveUnits, getUnitSummaries, type DevelopmentStage } from '@/lib/developments';
+import type { PropertyDevelopment } from '@/components/PropertyDevelopmentCard';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -60,16 +61,34 @@ export default async function PropertyDetailPage({ params }: Props) {
     notFound();
   }
 
-  // Part of a development? Link to it (and its developer) for navigation and SEO.
-  const { data: partOf } = property.development_id
-    ? await supabaseServer
-        .from('developments')
-        .select('slug, name, developer:developers(slug, name, is_active)')
-        .eq('id', property.development_id)
-        .eq('is_active', true)
-        .maybeSingle()
-    : { data: null };
-  const partOfDeveloper: any = partOf && (partOf as any).developer?.is_active ? (partOf as any).developer : null;
+  // Part of a development? Show the development, its other homes and its developer.
+  let development: PropertyDevelopment | null = null;
+  let developmentUnits: any[] = [];
+  if (property.development_id) {
+    const { data: dev } = await supabaseServer
+      .from('developments')
+      .select('id, slug, name, city, state, stage, developer:developers(slug, name, logo_url, is_active)')
+      .eq('id', property.development_id)
+      .eq('is_active', true)
+      .maybeSingle();
+    if (dev) {
+      const dv: any = (dev as any).developer;
+      const [summaries, units] = await Promise.all([getUnitSummaries([dev.id]), getLiveUnits([dev.id], 8)]);
+      const sum = summaries.get(dev.id);
+      development = {
+        slug: dev.slug,
+        name: dev.name,
+        city: dev.city,
+        state: dev.state,
+        stage: (dev.stage as DevelopmentStage) || null,
+        unitCount: sum?.count || 0,
+        fromMxn: sum?.fromMxn ?? null,
+        fromUsd: sum?.fromUsd ?? null,
+        developer: dv?.is_active ? { slug: dv.slug, name: dv.name, logo_url: dv.logo_url } : null,
+      };
+      developmentUnits = units.filter((u: any) => u.id !== id).slice(0, 4);
+    }
+  }
 
   const propertyEn = {
     ...property,
@@ -148,26 +167,12 @@ export default async function PropertyDetailPage({ params }: Props) {
       />
       <Header />
       <main className="pt-16 sm:pt-18">
-        {partOf && (
-          <div className="mx-auto max-w-7xl px-4 pt-4 text-sm text-[var(--brand-muted)] sm:px-6 lg:px-8">
-            Part of{' '}
-            <Link href={`/developments/${partOf.slug}`} className="underline underline-offset-4 text-[var(--brand-ink)]">
-              {partOf.name}
-            </Link>
-            {partOfDeveloper && (
-              <>
-                {' '}by{' '}
-                <Link href={`/developers/${partOfDeveloper.slug}`} className="underline underline-offset-4 text-[var(--brand-ink)]">
-                  {partOfDeveloper.name}
-                </Link>
-              </>
-            )}
-          </div>
-        )}
         <PropertyDetailClient
           property={propertyEn}
           descriptionHtml={currentRichHtml(property)}
           similarProperties={similarProperties}
+          development={development}
+          developmentUnits={developmentUnits}
         />
       </main>
       <Footer />
