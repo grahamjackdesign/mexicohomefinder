@@ -241,7 +241,7 @@ export default function HeroSlideshow() {
             <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
               <Shield className="w-5 h-5 text-white" />
               <span className="text-sm font-normal text-white">
-                100% Verified Agents
+                Verified Agents
               </span>
             </div>
             <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
