@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
-import HeroAiSearch from '@/components/HeroAiSearch';
-import { Home, Shield, MapPin } from 'lucide-react';
+import HeroLivingAsk from '@/components/HeroLivingAsk';
 
 const HERO_IMAGES = [
   '/images/hero/luxury-1.jpg',
@@ -224,32 +223,7 @@ export default function HeroSlideshow() {
 
           {/* AI Search */}
           <div className="hero-fade-in" style={{ animationDelay: '0.3s' }}>
-            <HeroAiSearch />
-          </div>
-
-          {/* Quick Stats */}
-          <div
-            className="mt-8 flex flex-wrap gap-6 hero-fade-in"
-            style={{ animationDelay: '0.4s' }}
-          >
-            <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
-              <Home className="w-5 h-5 text-white" />
-              <span className="text-sm font-normal text-white">
-                Curated listings
-              </span>
-            </div>
-            <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
-              <Shield className="w-5 h-5 text-white" />
-              <span className="text-sm font-normal text-white">
-                Verified Agents
-              </span>
-            </div>
-            <div className="flex items-center gap-2 bg-white/15 border border-white/25 px-4 py-2 rounded-full backdrop-blur-md">
-              <MapPin className="w-5 h-5 text-white" />
-              <span className="text-sm font-normal text-white">
-                12+ Prime Regions
-              </span>
-            </div>
+            <HeroLivingAsk />
           </div>
 
           {/* CTAs */}
@@ -262,6 +236,12 @@ export default function HeroSlideshow() {
               className="inline-flex items-center px-7 py-3.5 rounded-full text-xs font-normal uppercase tracking-[0.18em] text-white bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] transition-colors"
             >
               AGENCIAS REGISTRARSE AQUÍ
+            </a>
+            <a
+              href="/properties"
+              className="inline-flex items-center px-7 py-3.5 rounded-full text-xs font-normal uppercase tracking-[0.18em] text-white border border-white/80 hover:bg-white hover:text-[var(--brand-ink)] transition-colors"
+            >
+              Browse sales
             </a>
             <a
               href="/rentals"
