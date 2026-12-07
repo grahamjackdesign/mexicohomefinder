@@ -56,7 +56,7 @@ export default function Header() {
             <nav className="hidden md:flex items-center gap-1">
               <Link href="/rentals" className={linkClass}>Browse Rentals</Link>
               <Link href="/properties" className={linkClass}>Browse Sales</Link>
-              <Link href="/developments" className={linkClass}>Developments</Link>
+              {/* Hidden until there are 3-4 live developments: <Link href="/developments" className={linkClass}>Developments</Link> */}
               <Link href="/blog" className={linkClass}>Articles</Link>
               <Link href="/#contact-form" className={linkClass}>Contact</Link>
               <button
@@ -101,7 +101,7 @@ export default function Header() {
               {[
                 ['/rentals', 'Browse Rentals'],
                 ['/properties', 'Browse Sales'],
-                ['/developments', 'Developments'],
+                // Hidden until there are 3-4 live developments: ['/developments', 'Developments'],
                 ['/blog', 'Articles'],
                 ['/#contact-form', 'Contact'],
               ].map(([href, label]) => (

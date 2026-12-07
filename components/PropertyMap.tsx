@@ -395,10 +395,10 @@ export default function PropertyMap({ properties, hoveredProperty }: Props) {
                         {selectedProperty.bathrooms}
                       </span>
                     )}
-                  {selectedProperty.sqft && (
+                  {Number(selectedProperty.sqft) > 0 && (
                     <span className="flex items-center gap-1">
                       <Square className="w-3 h-3" />
-                      {selectedProperty.sqft.toLocaleString()} m²
+                      {Number(selectedProperty.sqft).toLocaleString()} m²
                     </span>
                   )}
                 </div>

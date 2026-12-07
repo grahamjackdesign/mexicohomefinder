@@ -211,7 +211,7 @@ export default function HeroSlideshow() {
             className="text-4xl sm:text-5xl lg:text-6xl font-light mb-6 hero-fade-in text-white"
             style={{ animationDelay: '0.1s' }}
           >
-            Find Your Dream Home in Mexico
+            Discover exceptional property in Mexico.
           </h1>
 
           {/* Subtitle */}
@@ -219,9 +219,7 @@ export default function HeroSlideshow() {
             className="text-lg sm:text-xl font-light text-white/90 mb-10 max-w-2xl hero-fade-in"
             style={{ animationDelay: '0.2s' }}
           >
-            We built Mexico Home Finder because we know how frustrating it can be to find a
-            trustworthy source of truth for properties to buy or rent in Mexico. We hand pick
-            the listings and keep them fresh and up to date. Always.
+            Carefully selected properties, trusted local professionals and independent guidance for international buyers.
           </p>
 
           {/* AI Search */}

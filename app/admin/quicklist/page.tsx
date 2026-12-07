@@ -143,9 +143,9 @@ export default async function AdminQuicklistPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-3">
-                      {property.bedrooms && <span>{property.bedrooms} bed</span>}
-                      {property.bathrooms && <span>{property.bathrooms} bath</span>}
-                      {property.sqft && <span>{property.sqft} m²</span>}
+                      {Number(property.bedrooms) > 0 && <span>{property.bedrooms} bed</span>}
+                      {Number(property.bathrooms) > 0 && <span>{property.bathrooms} bath</span>}
+                      {Number(property.sqft) > 0 && <span>{property.sqft} m²</span>}
                     </div>
 
                     {property.description && (

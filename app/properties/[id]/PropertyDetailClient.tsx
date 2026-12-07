@@ -279,7 +279,7 @@ export default function PropertyDetailClient({
 
             {/* Key Features */}
             <div className="flex flex-wrap gap-6 p-6 bg-gray-50 rounded-2xl mb-8">
-              {property.bedrooms !== undefined && property.bedrooms !== null && (
+              {Number(property.bedrooms) > 0 && (
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
                     <Bed className="w-6 h-6 text-secondary" />
@@ -292,7 +292,7 @@ export default function PropertyDetailClient({
                   </div>
                 </div>
               )}
-              {property.bathrooms !== undefined && property.bathrooms !== null && (
+              {Number(property.bathrooms) > 0 && (
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
                     <Bath className="w-6 h-6 text-secondary" />
@@ -305,14 +305,14 @@ export default function PropertyDetailClient({
                   </div>
                 </div>
               )}
-              {property.sqft && (
+              {Number(property.sqft) > 0 && (
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
                     <Square className="w-6 h-6 text-secondary" />
                   </div>
                   <div>
                     <div className="text-xl font-bold text-primary">
-                      {property.sqft.toLocaleString()}
+                      {Number(property.sqft).toLocaleString()}
                     </div>
                     <div className="text-sm text-gray-500">Sq M</div>
                   </div>

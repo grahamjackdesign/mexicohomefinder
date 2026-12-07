@@ -202,22 +202,22 @@ export default function PropertyCard({ property, onHover, displayCurrency = 'USD
 
         {/* Property Details */}
         <div className="flex items-center gap-4 text-sm text-gray-600 pt-3 border-t border-gray-100">
-          {property.bedrooms !== undefined && property.bedrooms !== null && (
+          {Number(property.bedrooms) > 0 && (
             <span className="flex items-center gap-1.5">
               <Bed className="w-4 h-4" />
               {property.bedrooms}
             </span>
           )}
-          {property.bathrooms !== undefined && property.bathrooms !== null && (
+          {Number(property.bathrooms) > 0 && (
             <span className="flex items-center gap-1.5">
               <Bath className="w-4 h-4" />
               {property.bathrooms}
             </span>
           )}
-          {property.sqft && (
+          {Number(property.sqft) > 0 && (
             <span className="flex items-center gap-1.5">
               <Square className="w-4 h-4" />
-              {property.sqft.toLocaleString()}
+              {Number(property.sqft).toLocaleString()}
             </span>
           )}
           {property.mhf_ref && (
