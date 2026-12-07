@@ -260,28 +260,8 @@ export default function AgenciasClient() {
         </div>
       </section>
 
-      {/* Benefits */}
-      <section className={`${panel} bg-[var(--brand-surface)]`}>
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl sm:text-5xl font-light text-center mb-14">{c.benefitsTitle}</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
-            {c.benefits.map((b) => (
-              <div key={b.t} className="flex gap-4">
-                <span className="mt-1 w-8 h-8 shrink-0 rounded-full bg-[var(--brand-wash)] flex items-center justify-center">
-                  <Check className="w-4 h-4" />
-                </span>
-                <div>
-                  <h3 className="text-lg font-normal mb-1">{b.t}</h3>
-                  <p className="text-[var(--brand-muted)] leading-relaxed">{b.d}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Form */}
-      <section id="form" className={`${panel} bg-[var(--brand-wash)]`}>
+      <section id="form" className={`${panel} bg-[var(--brand-surface)]`}>
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-10">
             <h2 className="text-3xl sm:text-5xl font-light mb-4">{c.formTitle}</h2>
@@ -329,6 +309,26 @@ export default function AgenciasClient() {
                 </button>
               </form>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits */}
+      <section className={`${panel} bg-[var(--brand-wash)]`}>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl sm:text-5xl font-light text-center mb-14">{c.benefitsTitle}</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
+            {c.benefits.map((b) => (
+              <div key={b.t} className="flex gap-4">
+                <span className="mt-1 w-8 h-8 shrink-0 rounded-full bg-[var(--brand-wash)] flex items-center justify-center">
+                  <Check className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="text-lg font-normal mb-1">{b.t}</h3>
+                  <p className="text-[var(--brand-muted)] leading-relaxed">{b.d}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
